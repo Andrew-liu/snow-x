@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" alt="snow-x logo" width="96" />
+<img src="docs/images/logo.svg" alt="戴蓝帽、系橙围巾的像素雪人" width="64" height="64" />
 
 # snow-x
 
@@ -13,10 +13,6 @@
 [![Skills CLI](https://img.shields.io/badge/Skills-7%20included-B7410E?style=flat-square)](#技能一览)
 [![Agent Native](https://img.shields.io/badge/Agent-Claude%20Code%20%7C%20Codex%20%7C%20Antigravity%20%7C%20Cursor-8A2BE2?style=flat-square)](#安装与接入)
 [![Author: X](https://img.shields.io/badge/X-%40xueyu1125-1DA1F2?style=flat-square&logo=x&logoColor=white)](https://x.com/xueyu1125)
-
-<br>
-
-<img src="docs/images/overview.svg" alt="snow-x 全链路工作流概览" width="860" />
 
 </div>
 
@@ -153,7 +149,7 @@ snow-x/
 │   ├── SKILL.md
 │   ├── references/usage.md
 │   └── scripts/                 # dy.py、dy.cmd、requirements.txt
-├── docs/images/                 # README 视觉资产（logo.svg、overview.svg）
+├── docs/images/                 # README 像素雪人图标（logo.svg）
 ├── .gitattributes               # 跨平台换行符规范
 ├── .gitignore                   # 忽略临时输出、Cookie、凭证与依赖缓存
 ├── LICENSE                      # MIT 开源协议
