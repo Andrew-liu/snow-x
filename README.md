@@ -1,229 +1,167 @@
 <div align="center">
 
-[![snow-x](docs/images/logo.svg)](#项目介绍)
+<img src="docs/images/logo.svg" alt="snow-x logo" width="96" />
+
+# snow-x
+
+**面向自媒体与创作者的个人 Agent Skill 套件：素材采集、X 爆款短帖与深度长文、雪人 IP 视觉与动态表情包。**
+
+[技能一览](#技能一览) | [快速上手](#快速上手) | [安装与接入](#安装与接入) | [安全与边界](#安全与成本边界) | [仓库结构](#仓库结构) | [License](#开源协议)
+
+[![Release](https://img.shields.io/badge/release-v2.0.0-0078D4?style=flat-square)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![Skills CLI](https://img.shields.io/badge/Skills-7%20included-B7410E?style=flat-square)](#技能一览)
+[![Agent Native](https://img.shields.io/badge/Agent-Claude%20Code%20%7C%20Codex%20%7C%20Antigravity%20%7C%20Cursor-8A2BE2?style=flat-square)](#安装与接入)
+[![Author: X](https://img.shields.io/badge/X-%40xueyu1125-1DA1F2?style=flat-square&logo=x&logoColor=white)](https://x.com/xueyu1125)
+
+<br>
+
+<img src="docs/images/overview.svg" alt="snow-x 全链路工作流概览" width="860" />
 
 </div>
 
-<h1 align="center">snow-x</h1>
+**What it is:** 一套为 Claude Code、Codex CLI、Antigravity、Cursor 等 AI Agent 深度定制的内容生产全流程 Skill 套件。围绕「素材采集 → 文本创作 → 视觉包装」三大环节封装了 7 个独立子技能，内置 189 条短帖与 358 篇中文长文实证规律、卡兹克式叙事推进引擎、固定像素雪人母版资产，以及多路径视频字幕和动态 GIF 合成脚本。
 
-<div align="center">
+**What it is not:** 既不是一个批量制造劣质营销号内容的自动化爬虫外挂，也不是泛滥的 AI 套话生成器。所有文本技能强制执行材料门禁与去 AI 味审校；视频与表情包脚本均采用本地隔离存储；生图与第三方模型遵循严格的人工授权与预算确认闸门。
 
-[![version](https://img.shields.io/badge/version-1.0.0-b8412c?style=flat-square&labelColor=2e4a62)](#) [![license](https://img.shields.io/badge/license-MIT-b8412c?style=flat-square&labelColor=2e4a62)](#协议) [![skills](https://img.shields.io/badge/skills-2%20included-b8412c?style=flat-square&labelColor=2e4a62)](#技能一览) [![platform](https://img.shields.io/badge/platform-X%20(Twitter)-b8412c?style=flat-square&labelColor=2e4a62)](#项目介绍)<br>
-[![agent-skill](https://img.shields.io/badge/Agent%20Skill-Claude%20Code%20%7C%20Codex%20%7C%20Cursor-b8412c?style=flat-square&labelColor=2e4a62)](#安装与接入) [![runtime](https://img.shields.io/badge/runtime-Zero%20Dependencies-b8412c?style=flat-square&labelColor=2e4a62)](#设计架构) [![format](https://img.shields.io/badge/output-X%20Post%20%7C%20Hexo%20Markdown-b8412c?style=flat-square&labelColor=2e4a62)](#功能详解) [![author](https://img.shields.io/badge/X-%40xueyu1125-b8412c?style=flat-square&labelColor=2e4a62)](https://x.com/xueyu1125)
+---
 
-</div>
+## Features
 
-<p align="center"><b>把零散素材、实操笔记和热点，变成有数据支撑的 X 中文爆款短帖与高收藏长文。</b></p>
+- **X 短长双引擎创作.** `snow-x-boom` 拆解 189 条爆款推文，按单一核心指标（浏览/收藏/回复）交付 3 版不同主钩子的短帖，强制正文无句号、无冗余 emoji 并支持 Quote Tweet 与拼图规范；`snow-x-article` 规范 Hexo Markdown 输出，保护 X 卡片 `preview_text` 黄金位，在正文中就地放置提示词与决策表。
+- **卡兹克式实证叙事与去 AI 味.** 长文写作内置「开题五问」材料先行门禁，严禁无经历虚构伤口；多案例编排引入喜剧「升三番」（常规预期 → 实战翻车 → 脑洞极限）；正文 70% 处价值升维并以慢镜头断裂收束；全面封杀翻案腔（`不是…而是…`）、路标词（`说白了`、`这意味着`）与破折号 `——`。
+- **固定像素雪人 IP 母版打包.** `snow-show` 与 `snow-image` 内置权威母版 `snowman-master.png` 与 `snowman-model-sheet.png`。封面采用方块世界风格（5:2 文章横幅 / 16:9 视频封面），雪人固定右侧站位；正文配图采用纯白底稀疏手绘，单图解释单一核心观点。
+- **单参考图做独立循环表情包.** `snow-meme` 仅需一张人物/宠物/卡通参考图，规划 16 张不同动作的中文动态 GIF（支持先试产 3 张预览确认）；内置中文字体、色键去背与多帧循环合成脚本，并导出微信表情平台提交规格（240×240 GIF + 120×120 PNG）。
+- **B站 5 路径字幕提取与笔记.** `snow-bilibili-summary` 包含 WBI 签名，按 `wbi/v2` → `player/v2` → `dm/view` 弹幕接口 → `yt-dlp` → `Faster Whisper` 本地 ASR 顺序逐层兜底提取字幕与热门评论，支持按播放、最新、弹幕多维度关键词批量检索分析。
+- **抖音分享链接单作品隔离下载.** `snow-douyin` 接收包含 19 位 ID 的混合分享文案，自动解析无水印视频流或原图集。Cookie 保存于本地用户目录并做域名限定隔离，遇到风控壳页即时熔断。
+- **单技能独立自包含.** 每个目录均带有标准 `SKILL.md`，可作为独立 Skill 随装随用；大型知识库在 `references/` 中按需渐进式加载，不污染上下文。
 
-<div align="center">
-
-![snow-x 双技能协同工作流](docs/images/overview.svg)
-
-</div>
-
-## 项目介绍
-
-`snow-x` 是一套面向 X（Twitter）中文内容创作与账号运营的开源 Agent Skill 套件，包含两个独立但可配合使用的技能：[`snow-x-boom`](snow-x-boom/) 负责中文短帖的爆款生成与反向拆解，[`snow-x-article`](snow-x-article/) 负责长文的写作、改写、去 AI 味与 Hexo 兼容 Markdown 输出。
-
-两个技能均采用纯指令与结构化参考库封装，不依赖 Python、Node 运行时，也不内置或额外调用大模型 API。装进 Claude Code、Codex、Antigravity 或 Cursor 后，直接由当前会话的模型本地执行。
-
-## 为何开发 snow-x
-
-直接让大模型写推文或 X 长文，通常会出现两类固定毛病：
-
-- 写短帖时贪大求全，一条内容既想要浏览又想要收藏和评论，正文塞满书面句号、情绪 emoji、Markdown 加粗和外链，前 140 个汉字放不下核心数字和钩子，发出去后折叠截断、传播乏力。
-- 写长文时开篇先寒暄半页，把 X 长文卡片 `preview_text` 仅有的前 100 多字预览位浪费在客套话里；正文写成一句一行的碎推文体，缺少可复制带走的提示词与清单，结尾还可能漏出本地盘符路径或「值得注意的是」「赋能」「闭环」等 AI 套话。
-
-`snow-x` 把 189 条短帖爆款样本（合计 1.9 亿浏览）和 358 篇中文 X 长文的实测统计拆成可执行规则：短帖按「先定目标数据 → 选帖型 → 组合钩子 → 硬规则排雷」出稿，长文按「写前四格决策 → 保护 `preview_text` 与动作目录 → 动作连贯性删减 → 50 分制去 AI 味审校与公开性门禁」交付。
-
-## 功能特性
-
-- 目标先行写作：短帖第一步先锁定唯一数据指标（浏览、收藏或回复），再反推帖型、开头钩子与结尾动作，避免自相矛盾
-- 实证公式库：沉淀 8 种爆款短帖类型、10 种开头公式、5 种结尾公式和 34 条可套用句式，按需加载，不一次占满上下文
-- 三版对照交付：短帖默认输出 3 个主开头公式两两不同的版本（附单链接评论区自回复与发布建议），方便直接挑选测试
-- 爆款反向拆解：输入任意爆款推文文本或链接，反向拆出所属类型、目标数据、开头与结尾公式，以及可套用到自身领域的槽位模板
-- `preview_text` 窗口保护：长文禁止正文写 H1 和开头寒暄，用三段式导语直占 X 长文卡片黄金预览区，并在 `<!-- more -->` 前放置 8–18 字短促动作目录
-- 就地交付与动作剪枝：提示词代码块、直达链接和核对清单直接贴在对应步骤正下方，并逐句剔除不影响下一步操作的废话
-- 去 AI 味与公开性门禁：长文交付前必须通过 5 维度 `/50` 分制去 AI 味审校，并逐行拦截 `D:/`、`C:\` 等本地路径和私有文件名
-- 短长双闭环：长文完成后在聊天区额外输出标题备选和可压缩短推版本，直接无缝交给 `snow-x-boom` 做时间线引流
+---
 
 ## 技能一览
 
-| 技能 | 定位 | 样本底座 | 核心触发词 | 核心产出 | 依赖特点 |
-| ---- | ---- | -------- | ---------- | -------- | -------- |
-| [`snow-x-boom`](snow-x-boom/) | 中文短帖爆款生成与反向拆解 | 189 条爆款帖（合计 1.9 亿浏览） | `写推文`、`改推文`、`爆款开头`、`拆解爆款`、`原创者收益` | 3 版不同主钩子的可直接粘贴短帖 + 发布建议，或结构化拆解模板 | 纯文档，按需读取 5 份参考库；读链接时可选配网页读取工具 |
-| [`snow-x-article`](snow-x-article/) | 深度长文写作、改写与去 AI 味 | 358 篇中文 X 长文（收藏率中位 0.90%） | `X长文`、`推特长文`、`写长文`、`改长文`、`重写文章` | 单一规范 Hexo Markdown 成稿 + 聊天区标题备选与短推摘要 | 完全自包含单文件 Skill，零外部依赖 |
+| 技能 | 类别 | 能帮你做什么 | 运行依赖 |
+| :--- | :--- | :--- | :--- |
+| [`snow-x-boom`](snow-x-boom/) | 文本创作 | X 爆款短帖 3 版本生成、推文反向拆解、Quote Tweet 规范与 1080p 拼图 | 纯文档，按需读取 5 份参考库；链接抓取可选 `api.fxtwitter.com` |
+| [`snow-x-article`](snow-x-article/) | 文本创作 | 深度长文写作、开题五问、升三番递进、50分制去 AI 味与 Hexo Markdown 输出 | 完全自包含单文件 Skill，零外部依赖 |
+| [`snow-show`](snow-show/) | 视觉生产 | 方块世界风格文章封面（5:2）与视频封面（16:9），固定右侧像素雪人 | 纯文档 + 随包母版 PNG；生图调用宿主环境图像工具 |
+| [`snow-image`](snow-image/) | 视觉生产 | 纯白手绘风雪人正文配图、shot list 规划与单图生成 | 纯文档 + 随包母版 PNG；生图调用宿主环境图像工具 |
+| [`snow-meme`](snow-meme/README.md) | 视觉生产 | 一张参考图制作 16 张同角色中文动态 GIF 表情包（先试产 3 张，支持微信规格） | Python 3.10+、Pillow、NumPy；支持本地直出、精灵图与补动路线 |
+| [`snow-bilibili-summary`](snow-bilibili-summary/README.md) | 素材采集 | B站视频关键词检索、5 路径字幕/ASR 提取、热门评论抓取与结构化笔记总结 | Python 3.8+、`requests`、`yt-dlp`；本地转写可选 `ffmpeg` / `faster-whisper` |
+| [`snow-douyin`](snow-douyin/) | 素材采集 | 抖音分享文案提取作品链接/ID，单条视频与 JPEG 图集隔离下载 | Python 3.10+、`requests`（可选 `ffprobe`）；自备本机登录 Cookie |
 
-按运营目的选择技能与工作模式：
+---
 
-| 你的需求 | 调用技能 | 对应模式 / 策略 |
-| -------- | -------- | --------------- |
-| 有视频或成品截图，想冲时间线播放量 | `snow-x-boom` | 写作模式 → 类型 1（一句话 + 作品）或类型 2（续集） |
-| 整理了一批工具、Prompt 或免费资源，想冲收藏涨粉 | `snow-x-boom` | 写作模式 → 类型 3（清单合集，限 6 项）或类型 4（免费福利） |
-| 刚刷到外网热点或想做话题互动拿回复 | `snow-x-boom` | 写作模式 → 类型 6（热点搬运）或类型 8（二选一提问 / 搞笑） |
-| 看到一条高赞推文，想摸清套路并套到自己赛道 | `snow-x-boom` | 拆解模式（提取帖型、公式、槽位模板并生成示例） |
-| 把零散笔记、实操流程写成结构完整的 X 长文 | `snow-x-article` | 新建长文流程（大纲确认 → 分章撰写 → 去 AI 味 → 门禁交付） |
-| 把旧版长文、串推草稿改成无 AI 腔的规范格式 | `snow-x-article` | 编辑改写流程（自动迁移旧格式 → 删减废话 → 50 分制审校） |
+## 快速上手
 
-## 功能详解
+安装完成后，在任意支持 Skill 的客户端对话框中直接用自然语言或显式指令唤起：
 
-<details>
-<summary><b>snow-x-boom：七步短帖写作工作流与反向拆解</b></summary>
+```text
+# 1. 撰写冲收藏的 X 短推
+@command://snow-x-boom 我整理了 5 个最近实测好用的开源终端 AI 工具（附 GitHub 地址与场景），写 3 版冲收藏的推文。
 
-1. **Step 1 定目标数据**：在「浏览（中位 79 万，收藏率仅 0.24%）」「收藏/涨粉（收藏率 1%–1.9%）」「回复（回复率平均 2.5 倍以上）」中锁定唯一目标；未指定时按素材自动推断或反问确认。
-2. **Step 2 选帖子类型**：读取 [references/post-types.md](snow-x-boom/references/post-types.md)，从 8 类中选 1 种主类型（一句话 + 作品、我用 X 做了 Y 续集、清单合集、免费福利、一句干货、外网热点搬运、推荐别人的内容、提问和搞笑）。
-3. **Step 3 写开头第一句**：读取 [references/hooks.md](snow-x-boom/references/hooks.md)，从 10 种开头公式中组合 1–3 种（如数字反差 + 时间紧迫），首行必须带**读者可感知的收益、成本或效果数字**（不用源码行数或体积等内部指标）、工具名或画面，并按帖型决定行首气氛 / 数据 emoji。
-4. **Step 4 写中间**：分步、分项与清单统一使用 `1️⃣` `2️⃣` `3️⃣` 序号且不叠加其他 emoji；清单合集严格控制在 6 项以内，只写「能帮你做什么」（盘点 `/r/xxx` 等固定前缀社区时直接用原生简写）。
-5. **Step 5 写结尾最后一句**：读取 [references/endings.md](snow-x-boom/references/endings.md)，让结尾与 Step 1 目标一致——单链接放进评论区自回复并用 `👇👇👇` 引导，多链接跟在清单各项正文内，「建议收藏」整条仅出现一次。
-6. **Step 6 反模式自检**：拦截编造翻倍数字、假新闻反转、干货夹带软广、单图配「我去」、AI 腔排比，并复查正文零句号、无 Markdown 语法、前 140 汉字完整露出钩子与数字。
-7. **Step 7 输出交付**：默认给出主开头公式两两不同的版本 A / B / C 及发布建议；推文正文与评论区自回复一律用 ```` ```text ```` 代码块包裹且段间、序号项间强制空行，并按「配图与拼图规范」控制引用推（Quote Tweet）配图与 1080p 拼图；拆解模式下则输出「帖子类型 / 开头公式 / 中间结构 / 结尾公式 / 可复用模板 / 套用示例」。
+# 2. 撰写去 AI 味的深度长文
+@command://snow-x-article 把这份排查 Docker 内存泄漏的零散笔记整理成一篇去 AI 味的 Hexo 规范 X 长文，先给我大纲确认。
 
-</details>
+# 3. 设计方块世界雪人封面
+/snow-show 根据这篇长文帮我画一张 5:2 横向方块世界雪人封面，保留原标题不要改字。
 
-<details>
-<summary><b>snow-x-article：三阶段长文工作流与 Hexo 标准格式</b></summary>
+# 4. 参考图生成动态 GIF 表情包
+/snow-meme 根据 /path/cat.png 做一套 16 张同角色中文动态 GIF 表情包，先给我试产前 3 张预览。
 
-1. **写前四格决策**：动笔前先锁定交付类型（清单合集 1.24% / 实操教程 0.95% / 观点拆解 0.75%）、必须附带的可复用材料（提示词 / 清单 / 模板 / 入口）、8–18 字动作型目录条目写法，以及避免空洞「保姆级」与感叹号的标题纪律。
-2. **唯一规范格式**：
-   - YAML front-matter 包含 `title`、`date: YYYY-MM-DD 12:00:00` 与 `tags: [a, b, c]`；正文禁用 H1 和包装标题。
-   - 开篇 3 段导语直占 X 卡片 `preview_text` 窗口（核心钩子 → 4–7 个具体实操卡点 → 亲测背书与附件预告）。
-   - ≥ 4 章或 ≥ 2,000 字时，在 `<!-- more -->` 正上方输出粗体 `**目录**` 有序列表，与正文 `## 01｜`…`## 0N｜` 编号章节一一对应。
-   - 提示词代码块、直达链接与界面截图就地贴在对应步骤下方；末尾按需保留 `---` 后的 `## 参考来源`。
-3. **三阶段工作流**：
-   - **Stage 1（决策、调研与保留人味）**：核实公开事实，保留第一人称真实细节与口语节奏；遇宽泛主题、粗略笔记或超 1,500 字新稿先走大纲确认检查点。
-   - **Stage 2（动作删减与去 AI 味）**：逐句执行动作连贯性删减，清除破折号泛滥、三段式套话和「不是…而是…」句式，从 Directness、Rhythm、Trust、Human voice、Concision 五个维度打出 `/50` 分（≥ 45 通过，40–44 润色，< 40 重写）。
-   - **Stage 3（终检与文件隔离）**：落盘只写纯净成稿，工作副产物（3–5 个 `标题备选` 与 `可压缩成短推的版本`）只在聊天回复中输出。
+# 5. 抓取并拆解视频素材
+请用 snow-bilibili-summary 提取并总结这个 B站视频的核心要点：https://www.bilibili.com/video/BVxxxxxx/
+```
 
-</details>
-
-<details>
-<summary><b>双技能联动：长文沉淀 + 短帖导流完整闭环</b></summary>
-
-推荐的日常内容生产链路：
-
-1. **热点 / 素材侦察与破冰**：用 `snow-x-boom` 拆解同类高互动原帖结构，或先发一条短平快测试帖验证话题反馈。
-2. **长文沉淀与交付**：用 `snow-x-article` 把跑通的完整方法论、报错排查和可复制提示词整理成 Hexo 规范长文发布到 X Articles 与个人博客，沉淀高收藏与涨粉资产。
-3. **短帖反哺导流**：拿着 `snow-x-article` 聊天区产出的「可压缩成短推的版本」，交给 `snow-x-boom` 套用「导向长文」结尾公式（`👇 完整教程在下面的长文`）生成 3 版时间线引流短帖，把公域浏览导进长文。
-
-</details>
-
-<details>
-<summary><b>质量与安全门禁：反模式自检与公开性检查</b></summary>
-
-- **短帖真实性与合规自检**：禁止编造收益截图或夸大浏览翻倍数字（搞钱类关键词必须有用户提供的真实数据背书）；痛点类关键词仅限素材本身涉及或亲身经历；搬运外网热点必须用自己的话重写、附带观点并在评论区自回复注明原帖作者 `@` 与链接。
-- **长文双检查点（Checkpoints）**：新建超过 1,500 字或结构未明的长文前触发 Checkpoint 1（大纲确认）；覆盖已有 Markdown 文件前触发 Checkpoint 2（先完整读取原文件，保护用户手写段落与已插入截图，老旧格式自动迁移为规范格式）。
-- **公开性门禁（Publicness Gate）**：成稿落盘前逐行扫描，禁止出现 `D:/`、`G:/`、`C:\` 等本地盘符路径、仅本地可见的日志笔记文件名或未公开内部来源；按「映射为公开链接 → 无公开链接则删除」顺序清理，缺失配图自动转为 `<!-- TODO: 配图缺失 ... -->` 注释，避免死链。
-
-</details>
+---
 
 ## 安装与接入
 
-### 一句话接入
+### 方式一：Skills CLI 一键安装（推荐）
 
-把下面这段话直接发给 Claude Code、Codex、Antigravity 或 Cursor，让 Agent 自动克隆仓库并安装到本机 Skills 目录：
-
-> 请帮我安装 GitHub 仓库 https://github.com/Andrew-liu/snow-x 中的 `snow-x-article` 和 `snow-x-boom` 两个 Agent Skill 到当前环境的全局 skills 目录，安装后告诉我存放路径和触发方式。
-
-### Skills CLI 安装
-
-如果你的环境支持 `npx skills`，可以直接执行单行命令安装到全局（或省略 `-s` 一次安装全部）：
+在支持 `npx skills` 的环境中，一键全局安装仓库内全部 7 个技能，或按需挑选指定子集：
 
 ```bash
-# 安装仓库内全部技能（snow-x-article + snow-x-boom）
+# 全量安装全部 7 个技能
 npx skills add Andrew-liu/snow-x -g
 
-# 按需单独安装某一个技能
+# 或按需安装单个技能
 npx skills add Andrew-liu/snow-x -s snow-x-boom -g
 npx skills add Andrew-liu/snow-x -s snow-x-article -g
+npx skills add Andrew-liu/snow-x -s snow-show -g
+npx skills add Andrew-liu/snow-x -s snow-image -g
+npx skills add Andrew-liu/snow-x -s snow-meme -g
+npx skills add Andrew-liu/snow-x -s snow-bilibili-summary -g
+npx skills add Andrew-liu/snow-x -s snow-douyin -g
 ```
 
-### 手动安装
+### 方式二：手动克隆与软链接
 
-克隆仓库后，将两个技能目录复制或软链接（Windows 可使用目录联接 `mklink /J`）到对应工具的技能目录：
+克隆本仓库后，将需要的技能子目录复制或软链接至对应 Agent 的技能目录：
+- **Claude Code**: `~/.claude/skills/`
+- **Codex CLI / 通用 Agent**: `~/.agents/skills/` 或 `~/.codex/skills/`
+- **Antigravity**: `~/.gemini/config/skills/`
 
 ```bash
 git clone https://github.com/Andrew-liu/snow-x.git
 ```
 
-常见客户端全局技能目录位置：
+### 脚本技能环境依赖
 
-- **Codex / 通用规范**：`~/.agents/skills/`（或 `~/.codex/skills/`）
-- **Claude Code**：`~/.claude/skills/`
-- **Windows 示例（PowerShell）**：
+仓库内 3 个带有 Python 本地处理脚本的技能，首次使用前需安装轻量依赖：
+- `snow-meme`: `pip install -r snow-meme/requirements.txt`（Pillow, NumPy）
+- `snow-douyin`: `pip install -r snow-douyin/scripts/requirements.txt`（`requests`）
+- `snow-bilibili-summary`: 执行 `bash snow-bilibili-summary/scripts/setup.sh`（`requests`, `yt-dlp`，可选 `faster-whisper`）
 
-```powershell
-# 克隆后复制两个技能到 Claude Code 与 Codex 全局目录
-Copy-Item .\snow-x\snow-x-article "$HOME\.claude\skills\snow-x-article" -Recurse -Force
-Copy-Item .\snow-x\snow-x-boom "$HOME\.claude\skills\snow-x-boom" -Recurse -Force
-```
+---
 
-### 作为 Skill 使用
+## 安全与成本边界
 
-安装完成后，在任意会话里直接输入自然语言触发词，或显式调用技能名称即可：
+- **Cookie 与敏感凭据隔离**：`snow-bilibili-summary` 的 `cookies.txt` 与 `snow-douyin` 的 `cookie.json` 均保存在本机用户数据目录（Windows: `%LOCALAPPDATA%/snow-douyin/`，其余系统: `~/.config/snow-douyin/`），`.gitignore` 已全局排除，严禁将个人鉴权凭据带入仓库或对话日志。
+- **生图与付费 API 授权闸门**：`snow-meme` 调用外部商业生图模型前，强制先执行 `generate --dry-run` 显示预估费用与调用批次，未带 `--allow-paid` 或未经用户明确确认前坚决不发起扣费调用。
+- **公开性门禁与真实性**：`snow-x-article` 输出前逐行扫描，拦截 `C:\`、`D:/`、`G:/` 等本机盘符及未公开文件路径；`snow-x-boom` 严禁凭空编造第一人称收益或账单；所有长文结论均遵循材料真实原则。
+- **无官方附属声明**：本项目由个人独立维护，与 X Corp.、Bilibili、抖音及腾讯官方无任何商业附属或背书关系。
 
-- **短帖爆款（`snow-x-boom`）**：直接说「帮我写一条冲收藏的爆款推文」「拆解这条推为什么爆」，或使用 `/snow-x-boom`、`$snow-x-boom`、`@command://snow-x-boom`。
-- **深度长文（`snow-x-article`）**：直接说「根据笔记写一篇 X 长文」「帮我重写这篇文章并去掉 AI 味」，或使用 `/snow-x-article`、`$snow-x-article`、`@command://snow-x-article`。
+---
 
-## 快速体验
-
-安装后可以直接复制以下提示词验证效果：
-
-```text
-@command://snow-x-boom 我整理了 5 个最近实测好用的开源终端 AI 工具（附各自 GitHub 地址和适用场景），帮我写 3 个版本冲收藏的中文推文，先按规范输出最容易被收藏的那版结构。
-```
-
-```text
-@command://snow-x-boom 帮我拆解这条爆款推文的类型、开头公式和结尾公式，并给一个能套用到「AI 编程提效」上的模板：<粘贴原帖内容或链接>
-```
-
-```text
-@command://snow-x-article 我有一份排查 Docker 部署内存泄漏的零散笔记，帮我先出一版包含「交付类型、核心附件和目录」的大纲，确认后再写成去 AI 味的 Hexo 规范 X 长文。
-```
-
-## 设计架构
-
-| 组件 | 设计选型 |
-| ---- | -------- |
-| 技能入口 | 遵循 Agent Skills 规范，每个技能以独立的 `SKILL.md`（YAML front-matter + 执行规程）作为唯一入口 |
-| 上下文管理 | `snow-x-boom` 将 8 类帖型、10 种钩子、5 种收尾、34 条句式与样本数据拆分到 `references/`，按写作阶段按需读取 |
-| 短帖输出契约 | 用 ```` ```text ```` 代码块包裹纯文本直贴 X（内部禁用 Markdown 与句号，段间与序号项间强制空行），约束前 140 汉字钩子密度、emoji 占位、单/多链接分发与引用推/拼图配图规范 |
-| 长文输出契约 | 标准 Hexo Markdown（YAML front-matter + `**目录**` + `<!-- more -->` + `## 01｜` 章节），工作副产物只走聊天输出 |
-| 网页读取（可选） | 拆解或推荐他人 X 帖子时，优先通过 `api.fxtwitter.com` 配合 `r.jina.ai` 获取完整正文、X 长文与 `?name=orig` 高清原图；无网络时直接粘贴文本即可 |
-
-## 数据与边界
-
-- 全部提示词与参考库都在本地由你当前使用的 Agent 执行，本仓库不含任何后端服务、遥测统计或自动发帖脚本。
-- 长文公开性门禁会在写入前拦截本地磁盘路径与私有文件名，但最终公开发布前仍请自行核对正文中的账号信息、截图隐私与外部引用链接。
-- 短帖爆款规则严禁无中生有编造收益截图或播放翻倍数字；「月入 / 收益」等关键词必须绑定真实素材数据。
-- `snow-x-boom` 与 `snow-x-article` 中的收藏率、浏览中位数来源于公开案例样本（189 条爆款短帖与 358 篇中文长文），仅作创作决策基准，不构成平台算法承诺。
-- 本项目与 X Corp.（Twitter）官方无任何关联。
-
-## 项目结构
+## 仓库结构
 
 ```text
 snow-x/
-├── snow-x-article/              # X/Twitter 长文写作、改写与去 AI 味 Skill
-│   └── SKILL.md                 # 长文规范、四格决策、三阶段工作流与公开性门禁
-├── snow-x-boom/                 # X/Twitter 中文短帖爆款文案与拆解 Skill
-│   ├── SKILL.md                 # 七步写作流程、拆解流程、标点/Emoji/链接硬规则与配图拼图规范
-│   └── references/              # 按需加载的爆款参考库
-│       ├── post-types.md        # 8 种爆款帖型、模板与原帖拆解
-│       ├── hooks.md             # 10 种开头公式、组合用法与高频爆款词库
-│       ├── endings.md           # 5 种结尾公式与目标指标对照表
-│       ├── sentence-bank.md     # 34 条可套用的开场/中段/收尾爆款句式
-│       └── source-notes.md      # 189 条样本出处、关键统计与反模式清单
-├── docs/
-│   └── images/                  # README 配图（logo.svg、overview.svg）
-├── .gitattributes               # 跨平台换行符规范（MD / SVG 统一 LF）
-├── .gitignore                   # 忽略本地输出、草稿、缓存与编辑器配置
+├── snow-x-boom/                 # X/Twitter 中文短帖爆款生成、Quote Tweet 规范与反向拆解
+│   ├── SKILL.md
+│   └── references/              # post-types / hooks / endings / sentence-bank / source-notes
+├── snow-x-article/              # X 长文写作、开题五问、升三番递进、50分去 AI 味与 Hexo 输出
+│   └── SKILL.md
+├── snow-show/                   # 方块世界风格雪人 IP 系列封面（5:2 文章 / 16:9 视频）
+│   ├── SKILL.md
+│   ├── assets/                  # snowman-master.png、snowman-model-sheet.png
+│   └── references/              # character-guide、cover-blueprint、block-world/
+├── snow-image/                  # 纯白手绘风格雪人 IP 正文观点配图（16:9）
+│   ├── SKILL.md
+│   ├── assets/                  # snowman-master.png、snowman-model-sheet.png
+│   └── references/              # visual-dna、character-guide、prompt-template、qa-checklist
+├── snow-meme/                   # 参考图制作 16 张同角色中文动态 GIF 表情包
+│   ├── SKILL.md / README.md
+│   ├── assets/                  # 示例动图集、ZCOOLKuaiLe-Regular 字体
+│   ├── references/              # commands、providers、quality
+│   └── scripts/                 # snow_meme.py、meme_pack.py、dense_frames.py
+├── snow-bilibili-summary/       # B站视频关键词搜索、5 路径字幕/ASR 提取与结构化笔记
+│   ├── SKILL.md / README.md
+│   └── scripts/                 # video_extractor.py、asr_bilibili.py、setup.sh
+├── snow-douyin/                 # 抖音单条视频/图文下载（域名隔离 Cookie jar）
+│   ├── SKILL.md
+│   ├── references/usage.md
+│   └── scripts/                 # dy.py、dy.cmd、requirements.txt
+├── docs/images/                 # README 视觉资产（logo.svg、overview.svg）
+├── .gitattributes               # 跨平台换行符规范
+├── .gitignore                   # 忽略临时输出、Cookie、凭证与依赖缓存
 ├── LICENSE                      # MIT 开源协议
-└── README.md                    # 项目说明文档
+└── README.md                    # 套件总览文档（参考 colab-playground 风格重构）
 ```
 
-## 参与贡献
+---
 
-欢迎通过 Issues 或 Pull Request 分享新的高转化推文样本拆解、开头/结尾公式补充或长文反模式规则优化；修改技能文档时请保持规则描述简洁可执行，避免引入外部运行依赖。
+## 开源协议
 
-## 协议
-
-本项目采用 [MIT License](LICENSE) 开源。
+本项目主体采用 [MIT License](LICENSE) 开源；其中子模块附带的字体及外部组件声明分别参见 [`snow-meme/THIRD_PARTY_NOTICES.md`](snow-meme/THIRD_PARTY_NOTICES.md) 与 [`snow-douyin/references/usage.md`](snow-douyin/references/usage.md)。
