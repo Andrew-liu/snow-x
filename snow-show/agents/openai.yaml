@@ -1,4 +1,4 @@
 interface:
-  display_name: "Snow Show · 雪人方块世界封面"
-  short_description: "根据文章生成方块世界封面，右侧固定使用蓝帽橙围巾像素雪人"
-  default_prompt: "使用 $snow-show 根据我的文章生成封面，把主题融入方块世界，右侧固定使用雪人搭子。"
+  display_name: "Snow Show · 国际概念编辑封面"
+  short_description: "以 ai_goge 核心理念构建的 24 种克制国际编辑风格封面 Skill，含三步创意引擎、6 条标题包装原则、8 平台安全区与本地精准裁切质检"
+  default_prompt: "使用 $snow-show 根据我的文章提出 2-3 个反俗套视觉概念并推荐 4 种最契合的国际编辑封面风格（24 种风格，X 5:2 默认纯图无字，小红书 3:4 默认高对比短标题）。"
