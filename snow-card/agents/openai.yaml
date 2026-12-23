@@ -1,0 +1,4 @@
+interface:
+  display_name: "Snow Card · 风格基因长图与 AI 规范卡"
+  short_description: "将任意网站、App、动画、画片或视频风格拆解为高清自适应长图标本卡（PNG）+ AI 可直接执行的 DESIGN.md / STYLE.md"
+  default_prompt: "使用 $snow-card 把我提供的网站/App/动画/画片/视频风格拆解成一张高清编辑级长图标本卡和一份 AI 可直接读取复刻的 Markdown 规范文档。"

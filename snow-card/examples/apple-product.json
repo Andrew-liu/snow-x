@@ -1,0 +1,72 @@
+{
+  "template": "product",
+  "domain": "web",
+  "slug": "apple",
+  "title": "Apple",
+  "subtitle": "雾面铝白留白，全站只留一个交互蓝",
+  "category": "硬件画廊",
+  "source": "https://www.apple.com",
+  "logo_svg": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z\"/></svg>",
+  "theme": {
+    "mode": "light",
+    "canvas": "#F5F5F7",
+    "surface": "#FFFFFF",
+    "surface_alt": "#F5F5F7",
+    "ink": "#1D1D1F",
+    "muted": "#6E6E73",
+    "accent": "#0066CC"
+  },
+  "series": {
+    "index": "01",
+    "total": "10",
+    "label": "snow-card · design-md",
+    "author": "@xueyu1125"
+  },
+  "specimen": {
+    "mode": "custom_html",
+    "frame_bg": "#FFFFFF",
+    "custom_html": "<div style=\"background:#111113;color:#F5F5F7;display:flex;align-items:center;justify-content:space-between;padding:11px 20px;font-size:11.5px;letter-spacing:0.01em;\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z\"/></svg><div style=\"display:flex;gap:22px;opacity:0.86;\"><span>Store</span><span>Mac</span><span>iPhone</span><span>Watch</span></div><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg></div><div style=\"background:#FFFFFF;padding:38px 26px 32px;text-align:center;position:relative;overflow:hidden;\"><div style=\"position:absolute;inset:0;background:radial-gradient(circle at 50% 56%, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0.03) 28%, transparent 28.5%, transparent 45%, rgba(0,0,0,0.025) 45.5%, transparent 46.2%, transparent 64%, rgba(0,0,0,0.02) 64.5%, transparent 65.2%);pointer-events:none;\"></div><div style=\"position:relative;\"><div style=\"font-family:var(--font-mono);font-size:11px;letter-spacing:0.18em;color:#86868B;margin-bottom:10px;\">MUSEUM GALLERY TILE</div><div style=\"font-size:40px;font-weight:700;letter-spacing:-0.035em;color:#1D1D1F;line-height:1.06;\">Pro. Beyond.</div><div style=\"margin-top:8px;font-size:15px;color:#6E6E73;\">Titanium. So strong. So light.</div><div style=\"margin:24px auto 26px;width:96px;height:96px;display:flex;align-items:center;justify-content:center;\"><svg width=\"88\" height=\"88\" viewBox=\"0 0 24 24\" style=\"filter:drop-shadow(0 12px 18px rgba(0,0,0,0.10));\"><defs><linearGradient id=\"tiGrad\" x1=\"15%\" y1=\"10%\" x2=\"85%\" y2=\"92%\"><stop offset=\"0%\" stop-color=\"#E8EBF0\"/><stop offset=\"35%\" stop-color=\"#B5BCC6\"/><stop offset=\"55%\" stop-color=\"#ECEFF4\"/><stop offset=\"82%\" stop-color=\"#8E96A3\"/><stop offset=\"100%\" stop-color=\"#C6CCD4\"/></linearGradient></defs><path fill=\"url(#tiGrad)\" d=\"M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z\"/></svg></div><div style=\"display:flex;justify-content:center;gap:12px;\"><span style=\"background:#0066CC;color:#FFFFFF;padding:10px 26px;border-radius:9999px;font-size:14px;font-weight:500;\">Learn more</span><span style=\"background:transparent;color:#0066CC;border:1.5px solid #0066CC;padding:9px 24px;border-radius:9999px;font-size:14px;font-weight:500;\">Buy</span></div></div></div>",
+    "token_left": "Body 17px · Tracking -0.37px",
+    "token_right": "#0066CC"
+  },
+  "palette": [
+    { "hex": "#F5F5F7", "name": "画布铝灰", "ratio": 52, "role": "主页面背景与大面积呼吸留白" },
+    { "hex": "#FFFFFF", "name": "纯白卡片", "ratio": 26, "role": "硬件展示区、画廊白卡容器" },
+    { "hex": "#1D1D1F", "name": "深炭正文", "ratio": 13, "role": "主标题、正文与顶部暗色导航" },
+    { "hex": "#0066CC", "name": "唯一交互蓝", "ratio": 9, "role": "主操作胶囊按钮与文字链接" }
+  ],
+  "tokens": [
+    { "label": "核心字体", "value": "SF Pro Display" },
+    { "label": "圆角规律", "value": "9999px 全圆胶囊" },
+    { "label": "层次手法", "value": "零阴影 · 明暗交替" },
+    { "label": "适配产品", "value": "硬件官网 · 发布页" }
+  ],
+  "rules": {
+    "do": "链接与主按钮统一只用 #0066CC，正文设 17px、标题收紧负字距。",
+    "dont": "不铺彩色渐变背景，也不给导航栏或普通按钮堆厚重阴影。"
+  },
+  "ai_prompt": {
+    "label": "喂给 AI 的风格指令",
+    "text": "参考 Apple DESIGN.md：雾面铝灰 #F5F5F7 底色，唯一交互色 #0066CC，紧字距大标题配超大留白。"
+  },
+  "file_path": "snow-card/apple/DESIGN.md",
+  "markdown": {
+    "principles": [
+      "画廊级克制留白：页面核心视觉只由实物/产品图承担，容器和背景退让为 #F5F5F7 雾面铝灰与 #FFFFFF 纯白交替。",
+      "单一交互色纪律：全站所有可点击焦点（主按钮、幽灵描边按钮、文本链接）严格收敛到 #0066CC，禁止出现第二个高饱和主色。",
+      "零厚重阴影：模块层次靠明暗底色切换（白卡落在铝灰底，或暗黑整屏区块）完成，而非弥散重投影。",
+      "紧凑大标题比例：主标题采用高字重 + 负字距（-0.03em ~ -0.04em），正文锁定 17px 提升长读舒适度。"
+    ],
+    "typography": {
+      "display": "SF Pro Display, -apple-system, BlinkMacSystemFont, sans-serif",
+      "body": "SF Pro Text, -apple-system, PingFang SC, sans-serif",
+      "mono": "SF Mono, JetBrains Mono, monospace"
+    },
+    "components": [
+      { "name": "Global Nav", "spec": "44px 高度，半透明深炭 #111113/88% + backdrop-filter: blur(20px)，居中极简文字链。" },
+      { "name": "Hero Tile", "spec": "大面积纯白或纯黑整块区域，居中 1–2 词短标题 + 1 行副标题 + 双胶囊按钮 + 居中硬件主视觉。" },
+      { "name": "Primary CTA", "spec": "background #0066CC，文字 #FFFFFF，border-radius 9999px，padding 10px 24px，零阴影。" },
+      { "name": "Secondary CTA", "spec": "透明底，1.5px #0066CC 描边，文字 #0066CC，border-radius 9999px。" }
+    ]
+  }
+}

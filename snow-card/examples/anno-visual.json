@@ -1,0 +1,63 @@
+{
+  "template": "visual",
+  "domain": "anime",
+  "slug": "hideaki-anno",
+  "title": "庵野秀明",
+  "english_title": "HIDEAKI ANNO STYLE",
+  "style_tag": "工业 · 末世高对比",
+  "subtitle": "以工业巨构压迫感与高反差手绘赛璐璐光影，在超长静止空镜中制造心理张力",
+  "theme": {
+    "mode": "dark",
+    "canvas": "#141524",
+    "surface": "#1B1D2E",
+    "surface_alt": "#22253A",
+    "ink": "#EAE4DA",
+    "muted": "#8F94A8",
+    "accent": "#DF4E30"
+  },
+  "series": {
+    "index": "01",
+    "total": "10",
+    "volume": "VOL.04",
+    "figure": "FIG.01"
+  },
+  "hero": {
+    "image": "./assets/anno-homage.svg",
+    "caption": "INDUSTRIAL CEL HOMAGE · GAINAX ERA AESTHETIC",
+    "aspect": "4 / 4.55",
+    "object_position": "center center"
+  },
+  "palette": [
+    { "hex": "#141524", "name": "工业夜幕黑", "role": "暗夜基底、深硬边阴影与剪影切面" },
+    { "hex": "#DF4E30", "name": "暮色警戒橘", "role": "炽热黄昏逆光、警报光与情绪爆点" },
+    { "hex": "#7C8FA6", "name": "冷峻铁灰蓝", "role": "工业钢构、混凝土与冷调氛围中间色" },
+    { "hex": "#EAE4DA", "name": "极简留白米", "role": "过曝高光边缘与极简黑底字卡亮色" }
+  ],
+  "anatomy": [
+    { "label": "巨物构图", "desc": "极端仰俯透视配高耸工业几何，压迫感十足" },
+    { "label": "高反差影", "desc": "硬朗暗部切面与炽热暮橘逆光对撞，情绪凌厉" },
+    { "label": "克制留白", "desc": "敢用超长静止空镜与极简字卡剪辑制造张力" }
+  ],
+  "scenes_title": "适合拍什么题材",
+  "scenes": ["心理末世科幻", "巨构工业奇观", "高压内心独白", "先锋情绪剪辑"],
+  "ai_prompt": {
+    "label": "AI 风格提示词配方",
+    "badge": "KLING 4.5 / MJ READY",
+    "text": "庵野秀明工业感手绘赛璐璐风格，极端仰俯广角与巨构几何构图，利落硬边暗影配炽热暮橘与冷铁灰高反差，克制空镜留白与胶片颗粒"
+  },
+  "footer_left": "代表作 · 新世纪福音战士 · 新剧场版系列",
+  "file_path": "snow-card/hideaki-anno/STYLE.md",
+  "markdown": {
+    "representative_works": ["新世纪福音战士 (1995)", "Air/真心为你 (1997)", "福音战士新剧场版系列"],
+    "medium_dna": "1990 年代手绘赛璐璐胶片质感，带轻微 35mm 光学颗粒、利落手绘墨线与分明的两段式硬边阴影，拒绝现代光滑塑料 3D 磨皮。",
+    "lighting_rules": "以低角度暮色逆光与强顶光切出大面积纯暗影（#141524），亮暗交界处用炽热橘红（#DF4E30）或冷铁灰（#7C8FA6）做极窄边缘轮廓光。",
+    "camera_and_edit": "常用超广角极端低机位仰拍强调人类个体在巨型机械/电塔/建筑前的渺小；剪辑上善用长达 15–40 秒的完全静止空镜（配环境蝉鸣或低频电声）与高对比黑底白字明朝体字卡突切。",
+    "negative_constraints": [
+      "禁止现代光滑 3D CG 塑料高光与柔焦磨皮感",
+      "禁止低反差平光打亮或糖果色柔和马卡龙色调",
+      "禁止过度密集的镜头运动，必须保留静止压迫感"
+    ],
+    "english_image_prompt": "1990s hand-drawn cel animation still in Hideaki Anno industrial apocalyptic aesthetic, [SUBJECT], extreme low-angle wide perspective against colossal brutalist steel structures and utility power lines, razor-sharp hard-edge cel shadows in deep midnight navy #141524 clashing with burning dusk orange backlight #DF4E30 and cold steel blue-grey #7C8FA6, stark negative space, subtle 35mm film grain and halation --no 3D glossy render, pastel colors, soft airbrush, text watermark",
+    "video_motion_prompt": "Locked-off static wide shot in 1990s cel anime film grain aesthetic: [SUBJECT] stands motionless facing colossal industrial silhouettes under a burning dusk orange sky (#DF4E30) and deep navy shadows (#141524); only distant power lines sway subtly in the wind for 4 seconds, followed by a sudden hard cut to an extreme low-angle close-up with sharp rim light."
+  }
+}

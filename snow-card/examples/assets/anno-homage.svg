@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 910" width="800" height="910">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141524"/>
+      <stop offset="48%" stop-color="#29314A"/>
+      <stop offset="76%" stop-color="#7C8FA6"/>
+      <stop offset="90%" stop-color="#DF4E30"/>
+      <stop offset="100%" stop-color="#A82D1C"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="74%" r="38%">
+      <stop offset="0%" stop-color="#EAE4DA" stop-opacity="0.92"/>
+      <stop offset="32%" stop-color="#DF4E30" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#141524" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DF4E30"/>
+      <stop offset="45%" stop-color="#7A2422"/>
+      <stop offset="100%" stop-color="#141524"/>
+    </linearGradient>
+  </defs>
+  <!-- Dramatic dusk sky -->
+  <rect width="800" height="710" fill="url(#sky)"/>
+  <rect width="800" height="710" fill="url(#sunGlow)"/>
+  <!-- Starfield upper sky -->
+  <g fill="#EAE4DA" opacity="0.72">
+    <circle cx="92" cy="74" r="1.6"/><circle cx="188" cy="48" r="1.2"/><circle cx="290" cy="112" r="1.8"/>
+    <circle cx="430" cy="64" r="1.4"/><circle cx="565" cy="96" r="1.9"/><circle cx="688" cy="58" r="1.3"/>
+    <circle cx="742" cy="142" r="1.6"/><circle cx="144" cy="166" r="1.2"/><circle cx="624" cy="184" r="1.4"/>
+    <circle cx="350" cy="158" r="1.1"/><circle cx="502" cy="140" r="1.3"/><circle cx="240" cy="212" r="1.2"/>
+  </g>
+  <!-- Monumental industrial monoliths (extreme perspective) -->
+  <polygon points="0,710 0,210 175,330 230,710" fill="#141524"/>
+  <polygon points="175,330 212,350 258,710 230,710" fill="#2A3348"/>
+  <polygon points="800,710 800,175 615,310 562,710" fill="#141524"/>
+  <polygon points="615,310 582,332 536,710 562,710" fill="#7C8FA6" opacity="0.48"/>
+  <!-- High-voltage utility tower & powerlines -->
+  <g stroke="#141524" stroke-width="5" fill="none">
+    <line x1="88" y1="245" x2="712" y2="225" stroke-width="2.5" opacity="0.75"/>
+    <path d="M0,395 Q400,488 800,375" stroke-width="2.4" opacity="0.82"/>
+    <path d="M0,432 Q400,528 800,415" stroke-width="1.8" opacity="0.65"/>
+    <path d="M0,468 Q400,558 800,450" stroke-width="1.4" opacity="0.48"/>
+  </g>
+  <!-- Distant geometric mega-structure -->
+  <polygon points="315,710 385,390 415,390 485,710" fill="#1A1E31" opacity="0.88"/>
+  <polygon points="398,390 415,390 485,710 432,710" fill="#DF4E30" opacity="0.32"/>
+  <!-- Glowing crimson horizon sun -->
+  <circle cx="400" cy="675" r="76" fill="#EAE4DA" opacity="0.88"/>
+  <!-- Red sea / shoreline -->
+  <rect x="0" y="710" width="800" height="200" fill="url(#sea)"/>
+  <ellipse cx="400" cy="726" rx="180" ry="9" fill="#EAE4DA" opacity="0.42"/>
+  <ellipse cx="400" cy="756" rx="115" ry="6" fill="#DF4E30" opacity="0.55"/>
+  <!-- Solitary silhouette standing against colossal scale -->
+  <g fill="#141524">
+    <circle cx="400" cy="744" r="14"/>
+    <path d="M380,766 L420,766 L426,834 L414,834 L412,910 L402,910 L400,842 L398,910 L388,910 L386,834 L374,834 Z"/>
+  </g>
+  <!-- Subtle rim light on silhouette -->
+  <path d="M386,740 A14,14 0 0 1 414,740" fill="none" stroke="#EAE4DA" stroke-width="2" opacity="0.75"/>
+</svg>

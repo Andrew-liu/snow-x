@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{PAGE_TITLE}}</title>
+<style>
+  :root {
+    --canvas: {{CANVAS}};
+    --surface: {{SURFACE}};
+    --surface-alt: {{SURFACE_ALT}};
+    --ink: {{INK}};
+    --muted: {{MUTED}};
+    --border: {{BORDER}};
+    --border-strong: {{BORDER_STRONG}};
+    --accent: {{ACCENT}};
+    --accent-ink: {{ACCENT_INK}};
+    --accent-soft: {{ACCENT_SOFT}};
+    --pill-bg: {{PILL_BG}};
+    --pill-ink: {{PILL_INK}};
+    --swatch-border: {{SWATCH_BORDER}};
+    --card-shadow: {{CARD_SHADOW}};
+    --specimen-bg: {{SPECIMEN_BG}};
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: {{CARD_WIDTH}}px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  .card {
+    width: {{CARD_WIDTH}}px;
+    background: var(--canvas);
+    padding: 30px 28px 26px;
+    position: relative;
+  }
+
+  /* 1. Top Meta Bar */
+  .top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .series-counter {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .category-pill {
+    background: var(--pill-bg);
+    color: var(--pill-ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 15px;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
+
+  /* 2. Brand Header */
+  .brand-header {
+    margin-top: 18px;
+  }
+
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+
+  .brand-logo svg,
+  .brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .brand-title {
+    font-size: {{TITLE_SIZE}}px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .brand-subtitle {
+    margin-top: 11px;
+    font-size: 15.5px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .header-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 22px 0 24px;
+  }
+
+  /* 3. UI Specimen Window */
+  .specimen-shell {
+    background: var(--specimen-bg);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+
+  .specimen-viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .specimen-token-wrap {
+    padding: 14px 18px 18px;
+    background: var(--specimen-bg);
+  }
+
+  .specimen-token-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .specimen-token-left {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .specimen-token-right {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  /* Declarative Specimen Presets */
+  .preset-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 18px;
+    font-size: 11.5px;
+  }
+
+  .preset-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    opacity: 0.85;
+  }
+
+  .preset-hero {
+    padding: 36px 26px 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .preset-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    margin-bottom: 10px;
+  }
+
+  .preset-headline {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .preset-sub {
+    margin-top: 8px;
+    font-size: 14px;
+    opacity: 0.68;
+    line-height: 1.45;
+  }
+
+  .preset-graphic {
+    margin: 22px auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .preset-ctas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .preset-btn-primary {
+    padding: 10px 24px;
+    border-radius: 9999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: none;
+  }
+
+  .preset-btn-secondary {
+    padding: 9px 22px;
+    border-radius: 9999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    background: transparent;
+    border: 1.5px solid currentColor;
+  }
+
+  .preset-screenshot-chrome {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chrome-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .chrome-url {
+    margin-left: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preset-screenshot-img {
+    width: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* Declarative App UI */
+  .app-shell {
+    padding: 16px 20px 12px;
+  }
+
+  .app-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.6;
+    margin-bottom: 14px;
+  }
+
+  .app-header {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 14px;
+  }
+
+  .app-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .app-mini-card {
+    padding: 13px 15px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .app-mini-title {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .app-mini-meta {
+    font-size: 11.5px;
+    opacity: 0.65;
+    margin-top: 2px;
+  }
+
+  .app-tabbar {
+    margin-top: 16px;
+    padding-top: 11px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 0.72;
+  }
+
+  /* 4. Section Headers */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 28px 0 13px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  .section-kicker {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* 5. Palette Ratio Bar + 2x2 Grid */
+  .ratio-bar {
+    width: 100%;
+    height: 22px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .ratio-seg {
+    height: 100%;
+    position: relative;
+  }
+
+  .ratio-seg + .ratio-seg {
+    box-shadow: inset 1px 0 0 rgba(128, 128, 128, 0.14);
+  }
+
+  .palette-grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .swatch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .swatch-chip {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--swatch-border);
+    flex-shrink: 0;
+  }
+
+  .swatch-info {
+    min-width: 0;
+  }
+
+  .swatch-hex {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
+  .swatch-name {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 6. Tokens & Form Grid */
+  .tokens-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .token-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 16px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .token-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+
+  .token-value {
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  /* 7. Do / Don't Guardrails */
+  .rules-card {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .rule-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .rule-badge {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 0;
+    border-radius: 6px;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+
+  .rule-badge-do {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .rule-badge-dont {
+    background: var(--surface-alt);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .rule-text {
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--ink);
+  }
+
+  .rule-text-dont {
+    color: var(--muted);
+  }
+
+  /* 8. AI Prompt Callout */
+  .prompt-card {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 22px 26px 26px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+
+  .prompt-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--accent);
+  }
+
+  .prompt-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .prompt-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .prompt-body {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.68;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  /* 9. Footer */
+  .footer-file {
+    margin-top: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .file-badge {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 9px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  .file-path {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .colophon {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .colophon-author {
+    font-weight: 700;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+  <main class="card" id="snow-card-root">
+    <header class="top-meta">
+      <div class="series-counter">{{SERIES_COUNTER}}</div>
+      <div class="category-pill">{{CATEGORY}}</div>
+    </header>
+
+    <section class="brand-header">
+      <div class="brand-title-row">
+        {{LOGO_BLOCK}}
+        <h1 class="brand-title">{{TITLE}}</h1>
+      </div>
+      <p class="brand-subtitle">{{SUBTITLE}}</p>
+    </section>
+
+    <div class="header-divider"></div>
+
+    <section class="specimen-shell">
+      <div class="specimen-viewport">
+        {{SPECIMEN_CONTENT}}
+      </div>
+      {{TOKEN_BAR_BLOCK}}
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="section-title">{{PALETTE_TITLE}}</h2>
+        <span class="section-kicker">PALETTE RATIO</span>
+      </div>
+      <div class="ratio-bar">{{RATIO_SEGMENTS}}</div>
+      <div class="palette-grid">{{PALETTE_CARDS}}</div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="section-title">{{TOKENS_TITLE}}</h2>
+        <span class="section-kicker">TOKENS &amp; FORM</span>
+      </div>
+      <div class="tokens-grid">{{TOKEN_CARDS}}</div>
+    </section>
+
+    <section class="rules-card">
+      <div class="rule-row">
+        <span class="rule-badge rule-badge-do">必做</span>
+        <p class="rule-text">{{RULE_DO}}</p>
+      </div>
+      <div class="rule-row">
+        <span class="rule-badge rule-badge-dont">避坑</span>
+        <p class="rule-text rule-text-dont">{{RULE_DONT}}</p>
+      </div>
+    </section>
+
+    <section class="prompt-card">
+      <div class="prompt-label">
+        <span class="prompt-dot"></span>
+        <span>{{PROMPT_LABEL}}</span>
+      </div>
+      <p class="prompt-body">{{PROMPT_TEXT}}</p>
+    </section>
+
+    <footer>
+      <div class="footer-file">
+        <span class="file-badge">FILE</span>
+        <span class="file-path">{{FILE_PATH}}</span>
+      </div>
+      <div class="colophon">
+        <span>{{SERIES_LABEL}}</span>
+        <span class="colophon-author">{{SERIES_AUTHOR}}</span>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
