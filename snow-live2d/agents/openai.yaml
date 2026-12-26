@@ -1,0 +1,4 @@
+interface:
+  display_name: "Snow Live2D · 单张二次元立绘转可交互 Live2D 工坊"
+  short_description: "单张二次元图经环境体检、通用洗图补全、8GB 本地 See-through NF4 拆层、全自适应结构纠偏、PSD2Live 绑骨与五维质检生成可交互 Live2D 模型（按需录 1080p 对比视频）"
+  default_prompt: "使用 $snow-live2d 先检查本地环境并向我确认组件用途，再分析并洗净我提供的二次元角色图，全自动生成可交互 Live2D 模型与五维质量报告。"

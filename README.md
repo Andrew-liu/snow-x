@@ -4,19 +4,19 @@
 
 # snow-x
 
-**面向自媒体与创作者的个人 Agent Skill 套件：素材采集、X 爆款短帖与深度长文、概念封面、风格长图卡、雪人 IP 视觉与动态表情包。**
+**面向自媒体与创作者的个人 Agent Skill 套件：素材采集、X 爆款短帖与深度长文、概念封面、风格长图卡、雪人 IP 视觉、动态表情包与单图转可交互 Live2D。**
 
 [技能一览](#技能一览) | [快速上手](#快速上手) | [安装与接入](#安装与接入) | [安全与边界](#安全与成本边界) | [仓库结构](#仓库结构) | [License](#开源协议)
 
-[![Release](https://img.shields.io/badge/release-v2.1.0-0078D4?style=flat-square)](#)
+[![Release](https://img.shields.io/badge/release-v2.2.0-0078D4?style=flat-square)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
-[![Skills CLI](https://img.shields.io/badge/Skills-8%20included-B7410E?style=flat-square)](#技能一览)
+[![Skills CLI](https://img.shields.io/badge/Skills-9%20included-B7410E?style=flat-square)](#技能一览)
 [![Agent Native](https://img.shields.io/badge/Agent-Claude%20Code%20%7C%20Codex%20%7C%20Antigravity%20%7C%20Cursor-8A2BE2?style=flat-square)](#安装与接入)
 [![Author: X](https://img.shields.io/badge/X-%40xueyu1125-1DA1F2?style=flat-square&logo=x&logoColor=white)](https://x.com/xueyu1125)
 
 </div>
 
-**What it is:** 一套为 Claude Code、Codex CLI、Antigravity、Cursor 等 AI Agent 深度定制的内容生产全流程 Skill 套件。围绕「素材采集 → 文本创作 → 视觉包装」三大环节封装了 8 个独立子技能，内置 189 条短帖与 358 篇中文长文实证规律、卡兹克式叙事推进引擎、24 种国际编辑封面体系、风格基因长图标本卡与 AI 规范生成器、固定像素雪人母版资产，以及多路径视频字幕和动态 GIF 合成脚本。
+**What it is:** 一套为 Claude Code、Codex CLI、Antigravity、Cursor 等 AI Agent 深度定制的内容生产全流程 Skill 套件。围绕「素材采集 → 文本创作 → 视觉包装」三大环节封装了 9 个独立子技能，内置 189 条短帖与 358 篇中文长文实证规律、卡兹克式叙事推进引擎、24 种国际编辑封面体系、风格基因长图标本卡与 AI 规范生成器、固定像素雪人母版资产、8GB 显卡单图转可交互 Live2D 管线，以及多路径视频字幕和动态 GIF 合成脚本。
 
 **What it is not:** 既不是一个批量制造劣质营销号内容的自动化爬虫外挂，也不是泛滥的 AI 套话生成器。所有文本技能强制执行材料门禁与去 AI 味审校；视频与表情包脚本均采用本地隔离存储；生图与第三方模型遵循严格的人工授权与预算确认闸门。
 
@@ -29,6 +29,7 @@
 - **双轨视觉生产体系（`ai_goge` 国际概念封面 + 固定雪人正文配图）.** `snow-show` 以 `ai_goge` 核心理念重构，聚焦 24 种克制国际编辑风格（`#01–#24`）、三步大师创意引擎、6 条标题×封面包装硬原则、8 平台安全区（X `5:2` 默认纯图无字、小红书 `3:4` 默认高对比短标题）、物理光影质检与本地精准裁切脚本；`snow-image` 保留权威像素雪人母版，专攻纯白底稀疏手绘正文配图，单图解释单一核心观点。
 - **风格基因拆解长图与 AI 规范卡.** `snow-card` 将任意网站、App、动画、画片/摄影或视频/电影风格压缩为「高清 2x 自适应长图标本卡 PNG + AI 可直接消费的 `DESIGN.md` / `STYLE.md`」。内置产品界面卡（Mini-UI 标本窗、色板面积比例条、字体形体参数、必做/避坑红线、AI 编程指令）与视觉影像卡（全出血代表画幅、代表色系四卡、画面特征拆解、适配题材与多引擎提示词配方），附带 Playwright 渲染、DOM/对比度自检与图片/视频调色板提取脚本。
 - **单参考图做独立循环表情包.** `snow-meme` 仅需一张人物/宠物/卡通参考图，规划 16 张不同动作的中文动态 GIF（支持先试产 3 张预览确认）；内置中文字体、色键去背与多帧循环合成脚本，并导出微信表情平台提交规格（240×240 GIF + 120×120 PNG）。
+- **单张二次元立绘转可交互 Live2D 模型.** `snow-live2d` 面向任意二次元角色图（男女/半身/全身/裙装/裤装/翅膀/发饰等）：执行前先只读体检环境并向用户确认组件用途；内置通用五维洗图补全规范、8GB 消费级 N 卡可跑的本地 `See-through NF4` 拆层（峰值 ~5.34 GB）、全自适应 PSD 结构纠偏（远近手臂、前后裙拆分、丢失头饰/鞋履找回、敞口领颈部防断层、细线嘴防消失）、`PSD2Live` 自动绑骨与 WebGL 对比页、五维质量审计器（分标签立绘完成度明细 + 缺失热图 + 动态 4 宫格），并在交付后按需录制 1080p 30fps 左右对比 MP4。
 - **B站 5 路径字幕提取与笔记.** `snow-bilibili-summary` 包含 WBI 签名，按 `wbi/v2` → `player/v2` → `dm/view` 弹幕接口 → `yt-dlp` → `Faster Whisper` 本地 ASR 顺序逐层兜底提取字幕与热门评论，支持按播放、最新、弹幕多维度关键词批量检索分析。
 - **抖音分享链接单作品隔离下载.** `snow-douyin` 接收包含 19 位 ID 的混合分享文案，自动解析无水印视频流或原图集。Cookie 保存于本地用户目录并做域名限定隔离，遇到风控壳页即时熔断。
 - **单技能独立自包含.** 每个目录均带有标准 `SKILL.md`，可作为独立 Skill 随装随用；大型知识库在 `references/` 中按需渐进式加载，不污染上下文。
@@ -45,6 +46,7 @@
 | [`snow-card`](snow-card/) | 视觉生产 | 将网站、App、动画、画片或视频风格拆解为高清 2x 自适应长图标本卡 PNG + AI 可读 `DESIGN.md` / `STYLE.md` | Python 3.10+、`playwright`、Pillow、NumPy（视频抽帧可选 `ffmpeg`） |
 | [`snow-image`](snow-image/) | 视觉生产 | 纯白手绘风雪人正文配图、shot list 规划与单图生成 | 纯文档 + 随包母版 PNG；生图调用宿主环境图像工具 |
 | [`snow-meme`](snow-meme/README.md) | 视觉生产 | 一张参考图制作 16 张同角色中文动态 GIF 表情包（先试产 3 张，支持微信规格） | Python 3.10+、Pillow、NumPy；支持本地直出、精灵图与补动路线 |
+| [`snow-live2d`](snow-live2d/) | 视觉生产 | 单张二次元图全自动拆层、自适应纠偏、自动绑骨与五维质检，生成可交互 Live2D 模型（`.moc3`/`.cmo3`/WebGL/VTS）及按需 1080p 对比 MP4 | Windows + 8GB+ N 卡、`See-through NF4`、`PSD2Live`（可选 `playwright`、`ffmpeg`）；首次执行先只读体检并征求安装许可 |
 | [`snow-bilibili-summary`](snow-bilibili-summary/README.md) | 素材采集 | B站视频关键词检索、5 路径字幕/ASR 提取、热门评论抓取与结构化笔记总结 | Python 3.8+、`requests`、`yt-dlp`；本地转写可选 `ffmpeg` / `faster-whisper` |
 | [`snow-douyin`](snow-douyin/) | 素材采集 | 抖音分享文案提取作品链接/ID，单条视频与 JPEG 图集隔离下载 | Python 3.10+、`requests`（可选 `ffprobe`）；自备本机登录 Cookie |
 
@@ -72,6 +74,9 @@
 
 # 6. 抓取并拆解视频素材
 请用 snow-bilibili-summary 提取并总结这个 B站视频的核心要点：https://www.bilibili.com/video/BVxxxxxx/
+
+# 7. 单张二次元立绘转可交互 Live2D 模型
+/snow-live2d 用这张二次元图洗图补全身并生成可交互 Live2D 模型与五维质检报告。
 ```
 
 ---
@@ -80,10 +85,10 @@
 
 ### 方式一：Skills CLI 一键安装（推荐）
 
-在支持 `npx skills` 的环境中，一键全局安装仓库内全部 8 个技能，或按需挑选指定子集：
+在支持 `npx skills` 的环境中，一键全局安装仓库内全部 9 个技能，或按需挑选指定子集：
 
 ```bash
-# 全量安装全部 8 个技能
+# 全量安装全部 9 个技能
 npx skills add Andrew-liu/snow-x -g
 
 # 或按需安装单个技能
@@ -93,6 +98,7 @@ npx skills add Andrew-liu/snow-x -s snow-show -g
 npx skills add Andrew-liu/snow-x -s snow-card -g
 npx skills add Andrew-liu/snow-x -s snow-image -g
 npx skills add Andrew-liu/snow-x -s snow-meme -g
+npx skills add Andrew-liu/snow-x -s snow-live2d -g
 npx skills add Andrew-liu/snow-x -s snow-bilibili-summary -g
 npx skills add Andrew-liu/snow-x -s snow-douyin -g
 ```
@@ -114,6 +120,7 @@ git clone https://github.com/Andrew-liu/snow-x.git
 - `snow-card`: `pip install -r snow-card/requirements.txt`（`playwright`, Pillow, NumPy；无本机 Chrome/Edge 时运行 `playwright install chromium`）
 - `snow-show`: 精准裁切与反射率质检脚本依赖 `Pillow`, `NumPy`
 - `snow-meme`: `pip install -r snow-meme/requirements.txt`（Pillow, NumPy）
+- `snow-live2d`: 先运行 `snow-live2d/scripts/setup_env.ps1 -CheckOnly` 只读体检硬件与环境，确认用途后再按需一键部署 `See-through NF4` 与 `PSD2Live` 便携版
 - `snow-douyin`: `pip install -r snow-douyin/scripts/requirements.txt`（`requests`）
 - `snow-bilibili-summary`: 执行 `bash snow-bilibili-summary/scripts/setup.sh`（`requests`, `yt-dlp`，可选 `faster-whisper`）
 
@@ -155,6 +162,10 @@ snow-x/
 │   ├── assets/                  # 示例动图集、ZCOOLKuaiLe-Regular 字体
 │   ├── references/              # commands、providers、quality
 │   └── scripts/                 # snow_meme.py、meme_pack.py、dense_frames.py
+├── snow-live2d/                 # 单张二次元立绘转可交互 Live2D 模型与按需 1080p 对比视频工坊
+│   ├── SKILL.md
+│   ├── references/              # image-prep-playbook、workflow-params、troubleshooting-and-tuning
+│   └── scripts/                 # setup_env.ps1、run_live2d.ps1、fix_psd_layers.py、patch_web_preview.py、qa_audit.py、record_comparison.py
 ├── snow-bilibili-summary/       # B站视频关键词搜索、5 路径字幕/ASR 提取与结构化笔记
 │   ├── SKILL.md / README.md
 │   └── scripts/                 # video_extractor.py、asr_bilibili.py、setup.sh
