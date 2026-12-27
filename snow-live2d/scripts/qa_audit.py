@@ -40,8 +40,9 @@ def base_tag(name: str) -> str:
     return name
 
 
-def _run_dynamic_capture(web_dir: str, out_png: str, face_norm_box: list[float] | None = None) -> dict:
-    """Capture a 2x2 dynamic stress-test grid using an ephemeral HTTP server + Playwright."""
+def _run_dynamic_capture(web_dir: str, out_png: str, face_norm_box: list[float] | None = None, raw_frames_dir: str | None = None) -> dict:
+    """Capture a 2x2 dynamic stress-test grid using an ephemeral HTTP server + Playwright,
+    and optionally save full-resolution WebGL state frames for aligned multi-zone VLX-Decide inspection."""
     from PIL import Image, ImageDraw
     from playwright.sync_api import sync_playwright
 
@@ -64,6 +65,7 @@ def _run_dynamic_capture(web_dir: str, out_png: str, face_norm_box: list[float] 
 
     errors: list[str] = []
     panel_imgs: list[tuple[str, Image.Image]] = []
+    saved_raw: dict[str, str] = {}
 
     try:
         with sync_playwright() as p:
@@ -117,7 +119,7 @@ def _run_dynamic_capture(web_dir: str, out_png: str, face_norm_box: list[float] 
             # Panel 2: Top-Right Gaze Stress
             p2 = snap_state("2. Top-Right Gaze Stress", "", "Idle", 0.75, 0.95, 0.95, 0.0, 24)
             # Panel 3: Angry Face Close-up (zoomed around face bbox if known)
-            _, p3_full = snap_state("3. Angry Close-up", "angry", "Idle", 0.65, 0.0, 0.0, 0.0, 28)
+            _, p3_full = snap_state("3. Angry Close-up", "angry", "Idle", 0.82, 0.0, 0.0, 0.0, 28)
             w, h = p3_full.size
             if face_norm_box and len(face_norm_box) == 4:
                 fx1, fy1, fx2, fy2 = face_norm_box
@@ -140,6 +142,65 @@ def _run_dynamic_capture(web_dir: str, out_png: str, face_norm_box: list[float] 
             p3 = ("3. Angry Face Close-up", p3_crop)
             # Panel 4: Smile + Mouth Open + Body/Arm Sway
             p4 = snap_state("4. Smile + Mouth Open + Body Sway", "smile", "Nod", 0.85, -0.55, 0.15, 1.0, 28)
+
+            # Full 7-expression face audit captures on neutral Idle gaze (catches smile/sleepy/sad/gloom defects!)
+            expr_snaps: dict[str, Image.Image] = {}
+            for ename in ("smile", "sleepy", "sad", "shy", "surprised", "gloom"):
+                _, ef = snap_state(f"Expr {ename}", ename, "Idle", 0.75, 0.0, 0.0, 0.0, 32)
+                expr_snaps[ename] = ef
+
+            if raw_frames_dir:
+                os.makedirs(raw_frames_dir, exist_ok=True)
+                all_raw = {
+                    "neutral": p1[1],
+                    "gaze": p2[1],
+                    "angry": p3_full,
+                    "smile": expr_snaps["smile"],
+                    "sleepy": expr_snaps["sleepy"],
+                    "sad": expr_snaps["sad"],
+                }
+                for key, im in all_raw.items():
+                    fp = os.path.join(raw_frames_dir, f"webgl_{key}.png")
+                    im.save(fp)
+                    saved_raw[key] = os.path.abspath(fp)
+
+            # Render all-7-expressions + top-right gaze face close-up grid (2x4) beside qa_dynamic_grid.png
+            def _crop_face(im: Image.Image) -> Image.Image:
+                iw, ih = im.size
+                if face_norm_box and len(face_norm_box) == 4:
+                    fx1, fy1, fx2, fy2 = face_norm_box
+                    cx = (fx1 + fx2) * 0.5 * iw
+                    cy = (fy1 + fy2) * 0.5 * ih
+                    fw = max((fx2 - fx1) * iw, iw * 0.12)
+                    cw = min(iw, max(fw * 3.0, 210))
+                    ch = cw
+                    x1 = int(max(0, min(iw - cw, cx - cw * 0.5)))
+                    y1 = int(max(0, min(ih - ch, cy - ch * 0.45)))
+                    return im.crop((x1, y1, int(min(iw, x1 + cw)), int(min(ih, y1 + ch)))).resize((360, 360), Image.Resampling.LANCZOS)
+                return im.crop((int(iw * 0.22), int(ih * 0.05), int(iw * 0.78), int(ih * 0.50))).resize((360, 360), Image.Resampling.LANCZOS)
+
+            expr_cards = [
+                ("1. smile", _crop_face(expr_snaps["smile"])),
+                ("2. angry", _crop_face(p3_full)),
+                ("3. sleepy", _crop_face(expr_snaps["sleepy"])),
+                ("4. sad", _crop_face(expr_snaps["sad"])),
+                ("5. shy", _crop_face(expr_snaps["shy"])),
+                ("6. surprised", _crop_face(expr_snaps["surprised"])),
+                ("7. gloom", _crop_face(expr_snaps["gloom"])),
+                ("8. top-right gaze", _crop_face(p2[1])),
+            ]
+            e_tw, e_th, e_hdr, e_pad = 360, 360, 30, 10
+            e_grid = Image.new("RGB", (e_pad * 5 + e_tw * 4, e_pad * 3 + (e_th + e_hdr) * 2), (24, 28, 36))
+            e_draw = ImageDraw.Draw(e_grid)
+            for idx, (elbl, eim) in enumerate(expr_cards):
+                er, ec = divmod(idx, 4)
+                ox = e_pad + ec * (e_tw + e_pad)
+                oy = e_pad + er * (e_th + e_hdr + e_pad)
+                e_draw.rectangle([ox, oy, ox + e_tw, oy + e_hdr], fill=(39, 46, 60))
+                e_draw.text((ox + 10, oy + 8), elbl, fill=(241, 245, 249))
+                e_grid.paste(eim, (ox, oy + e_hdr))
+            expr_grid_path = os.path.join(os.path.dirname(os.path.abspath(out_png)), "qa_expressions_grid.png")
+            e_grid.save(expr_grid_path)
 
             panel_imgs = [p1, p2, p3, p4]
             browser.close()
@@ -171,6 +232,8 @@ def _run_dynamic_capture(web_dir: str, out_png: str, face_norm_box: list[float] 
         "status": "FAIL" if errors else "PASS",
         "errors": errors,
         "grid_image": os.path.abspath(out_png),
+        "expressions_grid": os.path.abspath(expr_grid_path),
+        "raw_frames": saved_raw,
         "panels": [lbl for lbl, _ in panel_imgs],
     }
 
@@ -310,6 +373,294 @@ def _render_parts_contact_sheet(layers: list[dict], tag_rows: list[dict], out_pn
         sheet.paste(tile, (ox, oy + hdr_h))
 
     sheet.save(out_png)
+
+
+def _flatten_rgba_to_rgb(rgba, bg_val: int = 244):
+    import numpy as np
+
+    bg = np.full(rgba.shape[:2] + (3,), bg_val, dtype=np.float32)
+    a = rgba[..., 3:4].astype(np.float32) / 255.0
+    return np.clip(rgba[..., :3].astype(np.float32) * a + bg * (1.0 - a), 0, 255).astype(np.uint8)
+
+
+def _find_dark_anchor_bbox(img_rgb, mask=None):
+    """Find tight bbox of dark/saturated anatomical anchor pixels (immune to light/white backgrounds)."""
+    import numpy as np
+
+    luma = 0.299 * img_rgb[..., 0] + 0.587 * img_rgb[..., 1] + 0.114 * img_rgb[..., 2]
+    sat = img_rgb.max(axis=-1).astype(np.int32) - img_rgb.min(axis=-1).astype(np.int32)
+    anchor = (luma < 205.0) | (sat > 26)
+    if mask is not None:
+        anchor &= mask
+    ys, xs = np.where(anchor)
+    if len(ys) < 100:
+        return None
+    return (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+
+
+def _crop_square_pad(img_pil, box: tuple[int, int, int, int], size: int = 384, bg_rgb=(244, 244, 244)):
+    from PIL import Image
+
+    w, h = img_pil.size
+    x1, y1, x2, y2 = box
+    x1 = max(0, min(w - 1, int(round(x1))))
+    y1 = max(0, min(h - 1, int(round(y1))))
+    x2 = max(x1 + 2, min(w, int(round(x2))))
+    y2 = max(y1 + 2, min(h, int(round(y2))))
+    sub = img_pil.crop((x1, y1, x2, y2))
+    sw, sh = sub.size
+    scale = (size - 12) / max(sw, sh, 1)
+    nw = max(1, int(round(sw * scale)))
+    nh = max(1, int(round(sh * scale)))
+    resized = sub.resize((nw, nh), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (size, size), bg_rgb)
+    canvas.paste(resized, ((size - nw) // 2, (size - nh) // 2))
+    return canvas
+
+
+def _generate_multizone_crops(src_rgba, comp_rgba, fg_mask, layers: list[dict], raw_webgl_frames: dict, out_dir: str) -> dict | None:
+    """Slice 8-9 pixel-aligned high-magnification [Reference vs Live2D] comparison zones for VLX-Decide & visual QA."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    h, w = src_rgba.shape[:2]
+    ys_fg, xs_fg = np.where(fg_mask)
+    if len(ys_fg) < 200:
+        return None
+    fg_x1, fg_y1, fg_x2, fg_y2 = int(xs_fg.min()), int(ys_fg.min()), int(xs_fg.max()) + 1, int(ys_fg.max()) + 1
+    fg_w = max(1, fg_x2 - fg_x1)
+    fg_h = max(1, fg_y2 - fg_y1)
+
+    # Medium-neutral #C8CDD6 backdrop for PSD-composite headwear comparison so white headwear pops clearly
+    ref_mid_arr = _flatten_rgba_to_rgb(src_rgba, bg_val=200)
+    ref_mid_arr[~fg_mask] = np.array([200, 205, 214], dtype=np.uint8)
+    ref_mid_pil = Image.fromarray(ref_mid_arr, mode="RGB")
+    comp_mid_pil = Image.fromarray(_flatten_rgba_to_rgb(comp_rgba, bg_val=200), mode="RGB")
+
+    # Neutral #f4f4f4 backdrop matching index.html stage so both sides compare purely on character pixels
+    ref_arr = _flatten_rgba_to_rgb(src_rgba, bg_val=244)
+    ref_arr[~fg_mask] = np.array([244, 244, 244], dtype=np.uint8)
+    ref_pil = Image.fromarray(ref_arr, mode="RGB")
+
+    comp_arr = _flatten_rgba_to_rgb(comp_rgba, bg_val=244)
+    comp_pil = Image.fromarray(comp_arr, mode="RGB")
+
+    # Load actual rendered WebGL frames when available and compute exact uniform-scale similarity transform
+    webgl_pils: dict[str, Image.Image] = {}
+    for k in ("neutral", "angry", "gaze", "smile", "sleepy", "sad"):
+        fp = raw_webgl_frames.get(k)
+        if fp and os.path.exists(fp):
+            webgl_pils[k] = Image.open(fp).convert("RGB")
+
+    use_webgl = "neutral" in webgl_pils
+    scale_u = 1.0
+    cx_comp, cy_comp = w * 0.5, h * 0.5
+    cx_live, cy_live = w * 0.5, h * 0.5
+    if use_webgl:
+        comp_anchor = _find_dark_anchor_bbox(comp_arr, mask=(comp_rgba[..., 3] >= 160))
+        live_anchor = _find_dark_anchor_bbox(np.array(webgl_pils["neutral"]))
+        if comp_anchor and live_anchor:
+            acx1, acy1, acx2, acy2 = comp_anchor
+            alx1, aly1, alx2, aly2 = live_anchor
+            sx = (alx2 - alx1) / max(1.0, float(acx2 - acx1))
+            sy = (aly2 - aly1) / max(1.0, float(acy2 - acy1))
+            # WebGL preserves exact 1:1 aspect ratio -> use uniform scale!
+            scale_u = 0.5 * (sx + sy)
+            cx_comp, cy_comp = 0.5 * (acx1 + acx2), 0.5 * (acy1 + acy2)
+            cx_live, cy_live = 0.5 * (alx1 + alx2), 0.5 * (aly1 + aly2)
+        else:
+            use_webgl = False
+
+    def map_box_to_live(box_ref: tuple[float, float, float, float]) -> tuple[int, int, int, int]:
+        if not use_webgl:
+            return (int(box_ref[0]), int(box_ref[1]), int(box_ref[2]), int(box_ref[3]))
+        return (
+            int(round(cx_live + (box_ref[0] - cx_comp) * scale_u)),
+            int(round(cy_live + (box_ref[1] - cy_comp) * scale_u)),
+            int(round(cx_live + (box_ref[2] - cx_comp) * scale_u)),
+            int(round(cy_live + (box_ref[3] - cy_comp) * scale_u)),
+        )
+
+    def union_bbox(base_names: tuple[str, ...]):
+        boxes = [x["xyxy"] for x in layers if x["base_tag"] in base_names]
+        if not boxes:
+            return None
+        return (
+            min(b[0] for b in boxes),
+            min(b[1] for b in boxes),
+            max(b[2] for b in boxes),
+            max(b[3] for b in boxes),
+        )
+
+    def expand(b, px=0.2, py=0.2):
+        bw, bh = max(12, b[2] - b[0]), max(12, b[3] - b[1])
+        return (b[0] - bw * px, b[1] - bh * py, b[2] + bw * px, b[3] + bh * py)
+
+    face_b = union_bbox(("face",))
+    hair_b = union_bbox(("front hair", "headwear"))
+    neck_b = union_bbox(("neck",))
+    tw_b = union_bbox(("topwear",))
+    arm_b = union_bbox(("handwear",))
+    bw_b = union_bbox(("bottomwear", "bottomwear_back"))
+    leg_b = union_bbox(("legwear",))
+    fw_b = union_bbox(("footwear",))
+
+    zones_spec: list[dict] = []
+
+    if face_b:
+        fx1, fy1, fx2, fy2 = face_b
+        fw, fh = max(20, fx2 - fx1), max(20, fy2 - fy1)
+        # 1. Headwear & top hair
+        hw_box = (
+            min(fx1 - fw * 0.75, hair_b[0] - 12 if hair_b else fx1 - fw * 0.75),
+            max(0, min(fy1 - fh * 0.95, fg_y1 - 8)),
+            max(fx2 + fw * 0.85, hair_b[2] + 12 if hair_b else fx2 + fw * 0.85),
+            fy1 + fh * 0.45,
+        )
+        zones_spec.append({"id": "headwear_hair", "label": "1. Headwear & Crown Hair", "box": hw_box, "live_key": "neutral", "dynamic": False})
+        # 2. Face idle (eyes, brows, nose, mouth at high zoom)
+        f_tight = (fx1 - fw * 0.28, fy1 - fh * 0.14, fx2 + fw * 0.28, fy2 + fh * 0.18)
+        zones_spec.append({"id": "face_idle", "label": "2. Face Idle (Eyes/Mouth)", "box": f_tight, "live_key": "neutral", "dynamic": False})
+        # 3. Face angry close-up (dynamic)
+        if "angry" in webgl_pils:
+            zones_spec.append({"id": "face_angry", "label": "3. Face Angry (Eye/Mouth)", "box": f_tight, "live_key": "angry", "dynamic": True})
+        # 3b. Face sleepy close-up (dynamic — catches sleepy eyelid smudge/collapse!)
+        if "sleepy" in webgl_pils:
+            zones_spec.append({"id": "face_sleepy", "label": "3b. Face Sleepy (Eyelids)", "box": f_tight, "live_key": "sleepy", "dynamic": True})
+        # 4. Face top-right gaze stress (dynamic)
+        if "gaze" in webgl_pils:
+            g_box = (fx1 - fw * 0.55, max(0, fy1 - fh * 0.65), fx2 + fw * 0.55, fy2 + fh * 0.25)
+            zones_spec.append({"id": "face_gaze", "label": "4. Head Gaze Stress", "box": g_box, "live_key": "gaze", "dynamic": True})
+
+    # 5. Neck & collar seam
+    if neck_b or (face_b and tw_b):
+        if neck_b and tw_b:
+            nx1, ny1, nx2, ny2 = neck_b
+            nw, nh = max(16, nx2 - nx1), max(16, ny2 - ny1)
+            th = max(30, tw_b[3] - tw_b[1])
+            nk_box = (nx1 - nw * 0.95, max(0, ny1 + nh * 0.15), nx2 + nw * 0.95, min(h, tw_b[1] + th * 0.48))
+        elif neck_b:
+            nk_box = expand(neck_b, 0.9, 0.6)
+        else:
+            fx1, fy1, fx2, fy2 = face_b
+            nk_box = (fx1 - 12, fy2 - 16, fx2 + 12, min(h, tw_b[1] + 55))
+        zones_spec.append({"id": "neck_collar", "label": "5. Neck & Collar Seam", "box": nk_box, "live_key": "neutral", "dynamic": False})
+
+    # 6. Torso & arms occlusion
+    if tw_b:
+        tx1, ty1, tx2, ty2 = tw_b
+        th = max(30, ty2 - ty1)
+        if arm_b:
+            ta_box = (
+                min(tx1 - 24, max(fg_x1 - 8, arm_b[0] - 10)),
+                max(0, ty1 - 14),
+                max(tx2 + 24, min(fg_x2 + 8, arm_b[2] + 10)),
+                min(h, ty2 + th * 0.18),
+            )
+        else:
+            ta_box = expand(tw_b, 0.25, 0.15)
+        zones_spec.append({"id": "torso_arms", "label": "6. Torso & Arms Occlusion", "box": ta_box, "live_key": "neutral", "dynamic": False})
+
+    # 7. Skirt / lower outfit & thighs
+    if bw_b:
+        if leg_b:
+            lh = max(30, leg_b[3] - leg_b[1])
+            sl_box = (
+                min(bw_b[0], leg_b[0]) - 16,
+                max(0, bw_b[1] - 12),
+                max(bw_b[2], leg_b[2]) + 16,
+                min(h, max(bw_b[3] + 24, leg_b[1] + lh * 0.42)),
+            )
+        else:
+            sl_box = expand(bw_b, 0.18, 0.15)
+        zones_spec.append({"id": "skirt_legs", "label": "7. Skirt / Bottom & Legs", "box": sl_box, "live_key": "neutral", "dynamic": False})
+
+    # 8. Feet & footwear (for full-body characters with legs)
+    if leg_b or fw_b:
+        if leg_b:
+            lx1, ly1, lx2, ly2 = leg_b
+            lw, lh = max(24, lx2 - lx1), max(30, ly2 - ly1)
+            ft_box = (
+                min(lx1 - lw * 0.22, fw_b[0] - 14 if fw_b else lx1 - lw * 0.22),
+                max(0, ly2 - lh * 0.34),
+                max(lx2 + lw * 0.22, fw_b[2] + 14 if fw_b else lx2 + lw * 0.22),
+                min(h, max(ly2 + 24, fg_y2 + 12)),
+            )
+        else:
+            ft_box = expand(fw_b, 0.25, 0.25)
+        zones_spec.append({"id": "feet_footwear", "label": "8. Feet & Footwear", "box": ft_box, "live_key": "neutral", "dynamic": False})
+
+    # 9. Full-body overview
+    fb_box = (max(0, fg_x1 - fg_w * 0.05), max(0, fg_y1 - fg_h * 0.03), min(w, fg_x2 + fg_w * 0.05), min(h, fg_y2 + fg_h * 0.03))
+    zones_spec.append({"id": "full_body", "label": "9. Full Character Fidelity", "box": fb_box, "live_key": "neutral", "dynamic": False})
+
+    crops_dir = os.path.join(out_dir, "crops")
+    os.makedirs(crops_dir, exist_ok=True)
+    manifest_zones = []
+    pair_cards = []
+
+    for z in zones_spec:
+        if z["id"] == "headwear_hair":
+            # Use medium-gray #C8CDD6 backdrop + pixel-exact PSD composite so missing white headwear pops unmistakably!
+            ref_sq = _crop_square_pad(ref_mid_pil, z["box"], size=384, bg_rgb=(200, 205, 214))
+            live_sq = _crop_square_pad(comp_mid_pil, z["box"], size=384, bg_rgb=(200, 205, 214))
+        else:
+            ref_sq = _crop_square_pad(ref_pil, z["box"], size=384)
+            live_src = webgl_pils.get(z["live_key"], comp_pil) if use_webgl else comp_pil
+            live_box = map_box_to_live(z["box"])
+            live_sq = _crop_square_pad(live_src, live_box, size=384)
+
+        ref_p = os.path.join(crops_dir, f"{z['id']}_ref.png")
+        live_p = os.path.join(crops_dir, f"{z['id']}_live.png")
+        pair_p = os.path.join(crops_dir, f"{z['id']}_pair.png")
+        ref_sq.save(ref_p)
+        live_sq.save(live_p)
+
+        # Build crisp side-by-side comparison card [REF | LIVE2D]
+        hdr_h = 28
+        card = Image.new("RGB", (384 * 2 + 6, 384 + hdr_h), (24, 28, 36))
+        cd = ImageDraw.Draw(card)
+        cd.rectangle([0, 0, 384 * 2 + 6, hdr_h], fill=(39, 46, 60))
+        cd.text((8, 7), f"{z['label']}  |  LEFT: Reference   RIGHT: Live2D", fill=(241, 245, 249))
+        card.paste(ref_sq, (0, hdr_h))
+        cd.rectangle([384, hdr_h, 390, 384 + hdr_h], fill=(99, 102, 241))
+        card.paste(live_sq, (390, hdr_h))
+        card.save(pair_p)
+
+        pair_cards.append((z["id"], card))
+        manifest_zones.append({
+            "id": z["id"],
+            "label": z["label"],
+            "dynamic": z["dynamic"],
+            "live_source": z["live_key"] if use_webgl else "psd_composite",
+            "ref_path": os.path.abspath(ref_p),
+            "live_path": os.path.abspath(live_p),
+            "pair_path": os.path.abspath(pair_p),
+        })
+
+    # Stitch all anatomical zoom cards (excluding full_body if >8) into qa_zoom_compare.png (2 columns)
+    grid_cards = [c for zid, c in pair_cards if zid != "full_body"] or [c for _, c in pair_cards]
+    cols = 2
+    rows = max(1, math.ceil(len(grid_cards) / cols))
+    cw, ch = grid_cards[0].size
+    pad = 12
+    sheet = Image.new("RGB", (pad + cols * (cw + pad), pad + rows * (ch + pad)), (15, 18, 25))
+    for i, card in enumerate(grid_cards):
+        r, c = divmod(i, cols)
+        sheet.paste(card, (pad + c * (cw + pad), pad + r * (ch + pad)))
+    sheet_path = os.path.join(out_dir, "qa_zoom_compare.png")
+    sheet.save(sheet_path)
+
+    manifest_path = os.path.join(crops_dir, "manifest.json")
+    manifest_obj = {
+        "use_webgl": use_webgl,
+        "sheet_path": os.path.abspath(sheet_path),
+        "manifest_path": os.path.abspath(manifest_path),
+        "zones": manifest_zones,
+    }
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest_obj, f, ensure_ascii=False, indent=2)
+    return manifest_obj
 
 
 def _render_missing_diff(src_rgba, comp_rgba, fg_mask, out_png: str):
@@ -582,6 +933,45 @@ def run_full_audit(args) -> dict:
             dim3["status"] = "FAIL"
             dim3["issues"].append("层序异常: bottomwear_back 必须位于 legwear 之下。")
 
+    # Deterministic mouth-tilt vs eye-line alignment check (catches crooked horizontal mouth on tilted heads!)
+    ir_r = next((x for x in layers if x["layer_name"] == "irides-r"), None)
+    ir_l = next((x for x in layers if x["layer_name"] == "irides-l"), None)
+    m_item = next((x for x in layers if x["base_tag"] == "mouth"), None)
+    f_item = next((x for x in layers if x["base_tag"] == "face"), None)
+    if ir_r and ir_l and m_item:
+        rx1, ry1, rx2, ry2 = ir_r["xyxy"]
+        lx1, ly1, lx2, ly2 = ir_l["xyxy"]
+        dx = 0.5 * (lx1 + lx2) - 0.5 * (rx1 + rx2)
+        dy = 0.5 * (ly1 + ly2) - 0.5 * (ry1 + ry2)
+        if dx < 0:
+            dx, dy = -dx, -dy
+        eye_deg = float(np.rad2deg(np.arctan2(dy, max(abs(dx), 1e-4))))
+        my, mx = np.where(m_item["img"][..., 3] >= 96)
+        if len(mx) >= 12:
+            pts = np.stack([mx.astype(np.float64), my.astype(np.float64)], axis=1)
+            pts -= pts.mean(axis=0)
+            cov = np.cov(pts.T)
+            evals, evecs = np.linalg.eigh(cov)
+            v = evecs[:, int(np.argmax(evals))]
+            if v[0] < 0:
+                v = -v
+            mouth_deg = float(np.rad2deg(np.arctan2(v[1], max(abs(v[0]), 1e-4))))
+            tilt_diff = abs(mouth_deg - eye_deg)
+            ok_tilt = (abs(eye_deg) < 8.0) or (tilt_diff <= 9.5)
+            dim3["checks"].append({"rule": f"mouth_tilt({mouth_deg:.1f}deg) ~= eye_tilt({eye_deg:.1f}deg)", "pass": ok_tilt})
+            if not ok_tilt:
+                dim3["status"] = "FAIL"
+                dim3["issues"].append(
+                    f"歪嘴告警: 双眼倾角 {eye_deg:.1f}° 与嘴部轴线 {mouth_deg:.1f}° 偏差 {tilt_diff:.1f}°(>9.5°)。"
+                )
+    if f_item and m_item:
+        fw_p = max(1, f_item["xyxy"][2] - f_item["xyxy"][0])
+        mw_p = m_item["xyxy"][2] - m_item["xyxy"][0]
+        if mw_p / fw_p > 0.27:
+            if dim3["status"] == "PASS":
+                dim3["status"] = "WARN"
+            dim3["issues"].append(f"嘴部偏宽: 嘴宽 {mw_p}px 占脸宽 {fw_p}px 的 {100.0 * mw_p / fw_p:.1f}%(>27%)。")
+
     # Verify arm-over-topwear & bottomwear-over-legwear occlusion against src_img
     if src_rgba is not None:
         def _to_canvas(item):
@@ -711,11 +1101,12 @@ def run_full_audit(args) -> dict:
     # Dimension 5: Dynamic Pose & Expression Visual Grid (--dynamic)
     # ------------------------------------------------------------------
     dim5 = {"status": "SKIPPED", "issues": []}
+    raw_frames_dir = os.path.join(args.out_dir, "crops", "_webgl_raw")
     if args.dynamic and args.web_dir and os.path.isdir(args.web_dir):
         grid_png = os.path.join(args.out_dir, "qa_dynamic_grid.png")
         try:
             import playwright  # noqa: F401
-            dim5 = _run_dynamic_capture(args.web_dir, grid_png, face_norm_box)
+            dim5 = _run_dynamic_capture(args.web_dir, grid_png, face_norm_box, raw_frames_dir=raw_frames_dir)
         except ImportError:
             # Fallback to system python if playwright is installed globally outside see-through venv
             sys_py = shutil.which("python")
@@ -726,6 +1117,7 @@ def run_full_audit(args) -> dict:
                     "--dynamic-only",
                     "--web-dir", os.path.abspath(args.web_dir),
                     "--out-png", os.path.abspath(grid_png),
+                    "--raw-frames-dir", os.path.abspath(raw_frames_dir),
                 ]
                 if face_norm_box:
                     cmd += ["--face-box", ",".join(f"{v:.4f}" for v in face_norm_box)]
@@ -741,6 +1133,23 @@ def run_full_audit(args) -> dict:
                 dim5 = {"status": "SKIPPED", "issues": ["未检测到 Playwright，已跳过动态 WebGL 4 宫格抓拍。"]}
         except Exception as e:
             dim5 = {"status": "FAIL", "issues": [f"动态 WebGL 抓拍异常: {e}"]}
+
+    # ------------------------------------------------------------------
+    # Multi-Zone 300% High-Magnification Paired Crops (for VLX-Decide & visual QA)
+    # ------------------------------------------------------------------
+    zoom_manifest = None
+    if src_rgba is not None:
+        zoom_manifest = _generate_multizone_crops(
+            src_rgba=src_rgba,
+            comp_rgba=comp_rgba,
+            fg_mask=fg_mask,
+            layers=layers,
+            raw_webgl_frames=dim5.get("raw_frames") or {},
+            out_dir=args.out_dir,
+        )
+        if zoom_manifest:
+            dim5["zoom_compare_sheet"] = zoom_manifest["sheet_path"]
+            dim5["zoom_manifest"] = zoom_manifest["manifest_path"]
 
     # Overall verdict
     statuses = [dim1["status"], dim2["status"], dim3["status"], dim4["status"]]
@@ -815,6 +1224,7 @@ def run_full_audit(args) -> dict:
         "",
         f"- 缺失与色差热图：`{dim1.get('diff_image', 'N/A')}`",
         f"- 全标签立绘质量总览表：`{dim2['contact_sheet']}`",
+        f"- 8 部位 300% 放大细节对照图：`{dim5.get('zoom_compare_sheet', 'N/A')}`",
         f"- 动态姿态/表情 4 宫格：`{dim5.get('grid_image', 'N/A')}`",
         "",
     ]
@@ -846,11 +1256,12 @@ def main():
     parser.add_argument("--dynamic-only", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--out-png", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--face-box", default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--raw-frames-dir", default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     if args.dynamic_only:
         fbox = [float(x) for x in args.face_box.split(",")] if args.face_box else None
-        res = _run_dynamic_capture(args.web_dir, args.out_png, fbox)
+        res = _run_dynamic_capture(args.web_dir, args.out_png, fbox, raw_frames_dir=args.raw_frames_dir)
         print(json.dumps(res, ensure_ascii=False))
         return
 

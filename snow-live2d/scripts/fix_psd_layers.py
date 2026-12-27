@@ -36,6 +36,7 @@ BASE_PRIORITY = {
     "back hair": 10,
     "tail": 14,
     "wings": 16,
+    "topwear_back": 17,
     "bottomwear_back": 18,
     "objects": 25,
     "legwear": 35,
@@ -158,62 +159,79 @@ def detect_arm_priorities(layers: list, src_rgba: np.ndarray, w: int, h: int) ->
 
 
 def split_front_back_skirt(layers: list, src_rgba: np.ndarray, w: int, h: int) -> list:
-    bw_idx = next((i for i, x in enumerate(layers) if x["layer_name"] == "bottomwear"), None)
+    """Universal front/back dress, skirt & high-slit coat splitter against legwear.
+    Handles BOTH two-piece skirts (`bottomwear` vs `legwear`) AND one-piece long dresses / high-slit qipaos /
+    long coats (`topwear` vs `legwear`) where the back lining or tail sits behind the legs while the front
+    panel sits in front of the legs.
+    """
     leg_idx = next((i for i, x in enumerate(layers) if x["layer_name"] == "legwear"), None)
-    if bw_idx is None or leg_idx is None:
+    if leg_idx is None:
         return layers
 
-    bw_canvas = to_canvas(layers[bw_idx], w, h)
     leg_canvas = to_canvas(layers[leg_idx], w, h)
-    overlap = (bw_canvas[..., 3] > 20) & (leg_canvas[..., 3] > 20)
-    if int(overlap.sum()) < 250:
-        return layers
-
     src_rgb = src_rgba[..., :3].astype(np.float32)
-    bw_rgb = bw_canvas[..., :3].astype(np.float32)
     leg_rgb = leg_canvas[..., :3].astype(np.float32)
-    err_bw = np.abs(src_rgb - bw_rgb).mean(axis=-1)
     err_leg = np.abs(src_rgb - leg_rgb).mean(axis=-1)
 
-    front_ov = overlap & (err_bw + 4.0 < err_leg)
-    behind_ov = overlap & (err_leg + 4.0 < err_bw)
+    for target_name, back_name in (("bottomwear", "bottomwear_back"), ("topwear", "topwear_back")):
+        t_idx = next((i for i, x in enumerate(layers) if x["layer_name"] == target_name), None)
+        if t_idx is None:
+            continue
+        t_canvas = to_canvas(layers[t_idx], w, h)
+        overlap = (t_canvas[..., 3] > 20) & (leg_canvas[..., 3] > 20)
+        if int(overlap.sum()) < 250:
+            continue
 
-    # Trigger only when BOTH front-of-leg AND behind-leg zones are genuinely present
-    if int(behind_ov.sum()) < 200 or int(front_ov.sum()) < 150:
-        return layers
+        t_rgb = t_canvas[..., :3].astype(np.float32)
+        err_t = np.abs(src_rgb - t_rgb).mean(axis=-1)
 
-    ov_ys = np.where(behind_ov)[0]
-    hem_y = int(np.percentile(ov_ys, 15))
+        front_ov = overlap & (err_t + 4.0 < err_leg)
+        behind_ov = overlap & (err_leg + 4.0 < err_t)
 
-    k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
-    k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-    behind_u8 = cv2.morphologyEx(behind_ov.astype(np.uint8), cv2.MORPH_CLOSE, k_close)
-    behind_u8 = cv2.morphologyEx(behind_u8, cv2.MORPH_OPEN, k_open)
-    # Apply hem cutoff AFTER morphological open so thin hanging ribbons below hem stay in back train
-    behind_mask = (behind_u8 > 0) | ((bw_canvas[..., 3] > 0) & (np.arange(h)[:, None] >= hem_y + 18))
+        # For bottomwear require both front & behind zones; for one-piece topwear allow even large pure behind-leg lining
+        min_front = 150 if target_name == "bottomwear" else 80
+        min_behind = 200 if target_name == "bottomwear" else 400
+        if int(behind_ov.sum()) < min_behind or int(front_ov.sum()) < min_front:
+            continue
 
-    front_alpha = bw_canvas[..., 3].copy()
-    back_alpha = bw_canvas[..., 3].copy()
-    front_alpha[behind_mask] = 0
-    back_keep = cv2.dilate(behind_mask.astype(np.uint8), np.ones((13, 13), np.uint8), iterations=1) > 0
-    back_alpha[~back_keep] = 0
+        k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+        k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+        behind_u8 = cv2.morphologyEx(behind_ov.astype(np.uint8), cv2.MORPH_CLOSE, k_close)
+        behind_u8 = cv2.morphologyEx(behind_u8, cv2.MORPH_OPEN, k_open)
 
-    bw_front = bw_canvas.copy()
-    bw_front[..., 3] = front_alpha
-    bw_back = bw_canvas.copy()
-    bw_back[..., 3] = back_alpha
+        if target_name == "bottomwear":
+            ov_ys = np.where(behind_ov)[0]
+            hem_y = int(np.percentile(ov_ys, 15))
+            # Apply hem cutoff AFTER morphological open so thin hanging ribbons below hem stay in back train
+            behind_mask = (behind_u8 > 0) | ((t_canvas[..., 3] > 0) & (np.arange(h)[:, None] >= hem_y + 18))
+        else:
+            # For one-piece high-slit dresses in `topwear`, keep side/front panels intact and only push
+            # behind-leg pixels (+ smooth dilated margin strictly overlapping legs/inner lining) to `topwear_back`!
+            behind_dil = cv2.dilate(behind_u8, np.ones((7, 7), np.uint8), iterations=1) > 0
+            behind_mask = (behind_u8 > 0) | (behind_dil & overlap & (err_leg <= err_t + 4.0))
 
-    f_res = crop_rgba(bw_front)
-    b_res = crop_rgba(bw_back)
-    if f_res and b_res:
-        layers[bw_idx]["img"], layers[bw_idx]["xyxy"] = f_res
-        layers.append({
-            "layer_name": "bottomwear_back",
-            "img": b_res[0],
-            "xyxy": b_res[1],
-            "orig_idx": 1,
-        })
-        print(f"Auto split skirt -> front={f_res[1]}, back={b_res[1]}")
+        front_alpha = t_canvas[..., 3].copy()
+        back_alpha = t_canvas[..., 3].copy()
+        front_alpha[behind_mask] = 0
+        back_keep = cv2.dilate(behind_mask.astype(np.uint8), np.ones((15, 15), np.uint8), iterations=1) > 0
+        back_alpha[~back_keep] = 0
+
+        t_front = t_canvas.copy()
+        t_front[..., 3] = front_alpha
+        t_back = t_canvas.copy()
+        t_back[..., 3] = back_alpha
+
+        f_res = crop_rgba(t_front)
+        b_res = crop_rgba(t_back)
+        if f_res and b_res:
+            layers[t_idx]["img"], layers[t_idx]["xyxy"] = f_res
+            layers.append({
+                "layer_name": back_name,
+                "img": b_res[0],
+                "xyxy": b_res[1],
+                "orig_idx": 1,
+            })
+            print(f"Auto split {target_name} -> front={f_res[1]}, {back_name}={b_res[1]}")
     return layers
 
 
@@ -356,12 +374,30 @@ def recover_dropped_footwear(layers: list, src_rgba: np.ndarray, w: int, h: int)
     return layers
 
 
+def _estimate_eye_tilt_rad(layers: list) -> float:
+    """Measure character head roll angle (radians) from left/right eye centers (irides or eyelash)."""
+    for prefix in ("irides", "eyelash", "eyewhite"):
+        r_item = next((x for x in layers if x["layer_name"] == f"{prefix}-r"), None)
+        l_item = next((x for x in layers if x["layer_name"] == f"{prefix}-l"), None)
+        if r_item is not None and l_item is not None:
+            rx1, ry1, rx2, ry2 = r_item["xyxy"]
+            lx1, ly1, lx2, ly2 = l_item["xyxy"]
+            dx = 0.5 * (lx1 + lx2) - 0.5 * (rx1 + rx2)
+            dy = 0.5 * (ly1 + ly2) - 0.5 * (ry1 + ry2)
+            if abs(dx) >= 8.0:
+                # Ensure vector points left->right in image coordinates
+                if dx < 0:
+                    dx, dy = -dx, -dy
+                return float(np.clip(np.arctan2(dy, dx), -np.deg2rad(28.0), np.deg2rad(28.0)))
+    return 0.0
+
+
 def enhance_tiny_mouth(layers: list, src_rgba: np.ndarray, w: int, h: int, force: bool = False) -> list:
-    """Universal mouth refiner (PSD2Live 4.1.1 CLI-safe):
-    When See-through extracts an ultra-faint/pale skin-colored thin mouth (height <= 6px or opaque < 75px)
-    that visually disappears in WebGL, synthesize a crisp 4x-supersampled, palette-matched curved anime mouth
-    kept strictly within PSD2Live 4.1.1's safe closed-mouth height (6px) so it never triggers the upstream
-    `CLI lip forms cannot retype source parameters` crash while staying clearly visible across all expressions.
+    """Universal mouth refiner (PSD2Live 4.1.1 CLI-safe + head-tilt aligned):
+    When See-through extracts an ultra-faint/pale skin-colored thin mouth (height <= 6px or opaque < 75px),
+    synthesize a crisp 4x-supersampled, palette-matched curved anime mouth whose width scales strictly with
+    face width (~19%) and whose orientation rotates cleanly along the character's measured eye-line tilt
+    angle so tilted 3/4 heads NEVER get a crooked horizontal mouth.
     """
     face_idx = next((i for i, x in enumerate(layers) if base_tag(x["layer_name"]) == "face"), None)
     mouth_idx = next((i for i, x in enumerate(layers) if base_tag(x["layer_name"]) == "mouth"), None)
@@ -376,7 +412,6 @@ def enhance_tiny_mouth(layers: list, src_rgba: np.ndarray, w: int, h: int, force
         mw, mh = mx2 - mx1, my2 - my1
         m_img = layers[mouth_idx]["img"]
         op_px = int((m_img[..., 3] >= 64).sum())
-        # Measure contrast of existing mouth against face median skin tone
         low_contrast = False
         f_img = layers[face_idx]["img"]
         f_op = f_img[..., 3] >= 180
@@ -392,7 +427,7 @@ def enhance_tiny_mouth(layers: list, src_rgba: np.ndarray, w: int, h: int, force
     else:
         cx = fx1 + fw * 0.50
         cy = fy1 + fh * 0.80
-        mw = max(18, int(round(fw * 0.20)))
+        mw = max(14, int(round(fw * 0.19)))
 
     # Sample character's eyelash/lineart tone to harmonize upper-lip color naturally
     line_color = np.array([126.0, 68.0, 76.0], dtype=np.float32)
@@ -404,39 +439,55 @@ def enhance_tiny_mouth(layers: list, src_rgba: np.ndarray, w: int, h: int, force
             line_color = np.clip(med_lash * 0.52 + np.array([148.0, 76.0, 86.0]) * 0.48, 52, 152)
     lip_shade = np.array([232.0, 134.0, 146.0], dtype=np.float32)
 
-    # Keep total cropped height strictly <= 6px (safe for PSD2Live 4.1.1 CLI) while maximizing crisp contrast
-    target_w = max(20, min(24, int(round(fw * 0.22))))
-    target_h = 6
+    # Measure true head tilt angle from eye line so mouth is NEVER crooked on tilted 3/4 heads!
+    theta = _estimate_eye_tilt_rad(layers)
+    # Keep mouth width strictly proportional to face width (~19%, petite & anime-accurate)
+    target_w = max(13, min(22, int(round(fw * 0.19))))
+    # Keep total cropped height strictly <= 6px (safe for PSD2Live 4.1.1 CLI) even after rotation!
+    max_tilt_h = abs(target_w * np.sin(theta))
+    if max_tilt_h > 3.6:
+        # Shrink width slightly on steep tilts so rotated height stays <= 6px without flattening angle
+        target_w = max(12, int(round(3.6 / max(abs(np.sin(theta)), 1e-4))))
+    box_w = target_w + 4
+    box_h = 6
+
     ss = 4
-    sw, sh = target_w * ss, target_h * ss
+    sw, sh = box_w * ss, box_h * ss
     yy, xx = np.mgrid[0:sh, 0:sw].astype(np.float32)
-    u = (xx - (sw - 1) * 0.5) / (target_w * 0.46 * ss)
-    v = (yy - (sh - 1) * 0.5) / (target_h * 0.46 * ss)
+    dx = (xx - (sw - 1) * 0.5) / ss
+    dy = (yy - (sh - 1) * 0.5) / ss
+    # Rotate coordinates into head-aligned local frame (u along eye-axis, v perpendicular)
+    cos_t, sin_t = float(np.cos(theta)), float(np.sin(theta))
+    lx = dx * cos_t + dy * sin_t
+    ly = -dx * sin_t + dy * cos_t
+
+    half_w = target_w * 0.46
+    u = lx / max(half_w, 1.0)
     u2 = np.clip(u * u, 0.0, 2.0)
 
     hi = np.zeros((sh, sw, 4), dtype=np.float32)
-    # Gentle upward-curving anime smile line + soft rosy lower-lip cushion
-    v_curve = 0.18 * (1.0 - 2.1 * u2)
-    shade_mask = (np.abs(u) <= 0.86) & (v >= v_curve) & (v <= v_curve + 0.68 * (1.0 - 0.85 * u2))
+    # Gentle smile curve in head-aligned pixel coordinates (~0.6px upward corner lift)
+    y_curve = 0.35 * (1.0 - 2.1 * u2)
+    shade_mask = (np.abs(u) <= 0.84) & (ly >= y_curve) & (ly <= y_curve + 1.15 * (1.0 - 0.80 * u2))
     hi[shade_mask, :3] = lip_shade
-    hi[shade_mask, 3] = 215.0
+    hi[shade_mask, 3] = 205.0
 
-    dist = np.abs(v - v_curve)
-    stroke_half = 0.34 * (1.0 - 0.28 * u2)
+    dist = np.abs(ly - y_curve)
+    stroke_half = 0.62 * (1.0 - 0.30 * u2)
     stroke_mask = (np.abs(u) <= 1.0) & (dist <= stroke_half)
     hi[stroke_mask, :3] = line_color
     hi[stroke_mask, 3] = 255.0
 
     small = np.array(
         Image.fromarray(np.clip(np.round(hi), 0, 255).astype(np.uint8), mode="RGBA").resize(
-            (target_w, target_h), Image.Resampling.LANCZOS
+            (box_w, box_h), Image.Resampling.LANCZOS
         )
     )
 
-    x1 = max(0, min(w - target_w, int(round(cx - target_w * 0.5))))
-    y1 = max(0, min(h - target_h, int(round(cy - target_h * 0.45))))
-    x2 = x1 + target_w
-    y2 = y1 + target_h
+    x1 = max(0, min(w - box_w, int(round(cx - box_w * 0.5))))
+    y1 = max(0, min(h - box_h, int(round(cy - box_h * 0.5))))
+    x2 = x1 + box_w
+    y2 = y1 + box_h
 
     mouth_canvas = np.zeros((h, w, 4), dtype=np.uint8)
     mouth_canvas[y1:y2, x1:x2] = small
@@ -447,7 +498,10 @@ def enhance_tiny_mouth(layers: list, src_rgba: np.ndarray, w: int, h: int, force
             layers[mouth_idx] = new_m
         else:
             layers.append(new_m)
-        print(f"Auto refined tiny mouth (CLI-safe 6px) -> bbox={m_res[1]}, opaque={(m_res[0][...,3]>=64).sum()}px")
+        print(
+            f"Auto refined tiny mouth (tilt={np.rad2deg(theta):.1f}deg, w={target_w}px, CLI-safe 6px) "
+            f"-> bbox={m_res[1]}, opaque={(m_res[0][...,3]>=64).sum()}px"
+        )
     return layers
 
 

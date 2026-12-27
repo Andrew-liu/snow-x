@@ -12,6 +12,28 @@ import json
 import os
 import shutil
 
+SMILE_EXP3 = {
+    "Type": "Live2D Expression",
+    "FadeInTime": 0.45,
+    "FadeOutTime": 0.45,
+    "Parameters": [
+        {"Id": "ParamEyeLOpen", "Value": 1.0, "Blend": "Multiply"},
+        {"Id": "ParamEyeROpen", "Value": 1.0, "Blend": "Multiply"},
+        {"Id": "ParamEyeLSmile", "Value": 0.22, "Blend": "Overwrite"},
+        {"Id": "ParamEyeRSmile", "Value": 0.22, "Blend": "Overwrite"},
+        {"Id": "ParamEyeLSquint", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamEyeRSquint", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamEyeLForm", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamEyeRForm", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamMouthForm", "Value": 0.45, "Blend": "Overwrite"},
+        {"Id": "ParamBrowLY", "Value": 0.25, "Blend": "Add"},
+        {"Id": "ParamBrowRY", "Value": 0.25, "Blend": "Add"},
+        {"Id": "ParamBrowLAngle", "Value": 0.15, "Blend": "Overwrite"},
+        {"Id": "ParamBrowRAngle", "Value": 0.15, "Blend": "Overwrite"},
+        {"Id": "ParamCheek", "Value": 0.55, "Blend": "Overwrite"},
+    ],
+}
+
 ANGRY_EXP3 = {
     "Type": "Live2D Expression",
     "FadeInTime": 0.5,
@@ -30,6 +52,49 @@ ANGRY_EXP3 = {
         {"Id": "ParamBrowRForm", "Value": -0.5, "Blend": "Overwrite"},
         {"Id": "ParamEyeLSquint", "Value": 0.0, "Blend": "Overwrite"},
         {"Id": "ParamEyeRSquint", "Value": 0.0, "Blend": "Overwrite"},
+    ],
+}
+
+# Safe sleepy preset: truly closes both eyes cleanly (0.0) without squint/smudge artifacts
+SLEEPY_EXP3 = {
+    "Type": "Live2D Expression",
+    "FadeInTime": 0.5,
+    "FadeOutTime": 0.5,
+    "Parameters": [
+        {"Id": "ParamEyeLOpen", "Value": 0.0, "Blend": "Multiply"},
+        {"Id": "ParamEyeROpen", "Value": 0.0, "Blend": "Multiply"},
+        {"Id": "ParamEyeLSmile", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamEyeRSmile", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamEyeLSquint", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamEyeRSquint", "Value": 0.0, "Blend": "Overwrite"},
+        {"Id": "ParamEyeLForm", "Value": -0.35, "Blend": "Overwrite"},
+        {"Id": "ParamEyeRForm", "Value": -0.35, "Blend": "Overwrite"},
+        {"Id": "ParamEyeBallY", "Value": -0.50, "Blend": "Overwrite"},
+        {"Id": "ParamBrowLY", "Value": -0.22, "Blend": "Add"},
+        {"Id": "ParamBrowRY", "Value": -0.22, "Blend": "Add"},
+        {"Id": "ParamBrowLAngle", "Value": 0.20, "Blend": "Overwrite"},
+        {"Id": "ParamBrowRAngle", "Value": 0.20, "Blend": "Overwrite"},
+        {"Id": "ParamMouthForm", "Value": -0.10, "Blend": "Overwrite"},
+    ],
+}
+
+# Safe sad preset: softens extreme EyeForm=-0.8 that distorts small tilted eyelids
+SAD_EXP3 = {
+    "Type": "Live2D Expression",
+    "FadeInTime": 0.5,
+    "FadeOutTime": 0.5,
+    "Parameters": [
+        {"Id": "ParamMouthForm", "Value": -0.65, "Blend": "Overwrite"},
+        {"Id": "ParamEyeLOpen", "Value": 0.92, "Blend": "Multiply"},
+        {"Id": "ParamEyeROpen", "Value": 0.92, "Blend": "Multiply"},
+        {"Id": "ParamBrowLY", "Value": -0.35, "Blend": "Add"},
+        {"Id": "ParamBrowRY", "Value": -0.35, "Blend": "Add"},
+        {"Id": "ParamEyeLForm", "Value": -0.20, "Blend": "Overwrite"},
+        {"Id": "ParamEyeRForm", "Value": -0.20, "Blend": "Overwrite"},
+        {"Id": "ParamBrowLAngle", "Value": 0.75, "Blend": "Overwrite"},
+        {"Id": "ParamBrowRAngle", "Value": 0.75, "Blend": "Overwrite"},
+        {"Id": "ParamBrowLForm", "Value": 0.35, "Blend": "Overwrite"},
+        {"Id": "ParamBrowRForm", "Value": 0.35, "Blend": "Overwrite"},
     ],
 }
 
@@ -54,7 +119,8 @@ INDEX_TEMPLATE = """<!doctype html>
     <label>Clip <select id="clip"><option value="">(none)</option></select></label>
     <label>Expression <select id="expression"><option value="">(none)</option></select></label>
     <label>Mouth <input id="mouth" type="range" min="0" max="1" step="0.01" value="0.75"></label>
-    <label id="advanced-label" hidden><input id="advanced" type="checkbox"> Advanced</label>
+    <label id="advanced-label" hidden><input id="advanced" type="checkbox"> Advanced (live skin &amp; cloth)</label>
+    <span id="quick-clips" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></span>
     <span id="hit"></span>
     <span id="error"></span>
   </nav>
@@ -66,45 +132,123 @@ const canvas = document.getElementById("stage");
 try {{
   const player = await P2LPlayer.create(canvas, "p2l_runtime.wasm", "{p2lrt_name}");
   const select = document.getElementById("clip");
-  for (const id of player.clips) select.add(new Option(id, id));
+  const clipLabelMap = {{}};
+  for (let i = 0; i < player.clips.length; i++) {{
+    const id = player.clips[i];
+    const lbl = (player.clipNames && player.clipNames[i]) || id;
+    clipLabelMap[id] = lbl;
+    select.add(new Option(lbl, id));
+  }}
   function resolveClip(name) {{
     if (!name) return "";
     const low = name.toLowerCase();
-    return player.clips.find((c) => c.toLowerCase() === low) || "";
+    for (let i = 0; i < player.clips.length; i++) {{
+      const id = player.clips[i];
+      const lbl = (player.clipNames && player.clipNames[i]) || "";
+      if (id.toLowerCase() === low || lbl.toLowerCase() === low) return id;
+    }}
+    return "";
   }}
-  select.onchange = () => player.play(resolveClip(select.value) || null);
+  let activeClipLabel = "";
+  function playClip(id) {{
+    select.value = id || "";
+    activeClipLabel = id ? (clipLabelMap[id] || id).toLowerCase() : "";
+    player.play(id || null);
+  }}
+  select.onchange = () => playClip(select.value || "");
   const defaultIdle = resolveClip("Idle");
-  if (defaultIdle) {{
-    select.value = defaultIdle;
-    player.play(defaultIdle);
+  if (defaultIdle) playClip(defaultIdle);
+
+  const quickWrap = document.getElementById("quick-clips");
+  const quickTargets = ["Idle", "Wave", "Crouch", "WeightShift"].map((n) => [n, resolveClip(n)]).filter(([, id]) => id);
+  if (quickTargets.length >= 2) {{
+    for (const [label, id] of quickTargets) {{
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.style.cssText = "padding:3px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;font-size:12px;font-weight:600;";
+      btn.onclick = () => playClip(id);
+      quickWrap.appendChild(btn);
+    }}
   }}
 
-  const ANGRY_OVERRIDES = {{
-    ParamMouthForm: -0.5,
-    ParamBrowLY: -0.45,
-    ParamBrowRY: -0.45,
-    ParamBrowLAngle: -0.65,
-    ParamBrowRAngle: -0.65,
-    ParamBrowLForm: -0.5,
-    ParamBrowRForm: -0.5,
-    ParamEyeLForm: 0.0,
-    ParamEyeRForm: 0.0,
-    ParamEyeLSquint: 0.0,
-    ParamEyeRSquint: 0.0,
-    ParamEyeLOpen: 1.06,
-    ParamEyeROpen: 1.06,
+  const SAFE_EXPR_OVERRIDES = {{
+    smile: {{
+      ParamEyeLSmile: 0.22,
+      ParamEyeRSmile: 0.22,
+      ParamEyeLSquint: 0.0,
+      ParamEyeRSquint: 0.0,
+      ParamEyeLForm: 0.0,
+      ParamEyeRForm: 0.0,
+      ParamMouthForm: 0.45,
+      ParamBrowLY: 0.25,
+      ParamBrowRY: 0.25,
+      ParamBrowLAngle: 0.15,
+      ParamBrowRAngle: 0.15,
+      ParamCheek: 0.55,
+    }},
+    angry: {{
+      ParamMouthForm: -0.5,
+      ParamBrowLY: -0.45,
+      ParamBrowRY: -0.45,
+      ParamBrowLAngle: -0.65,
+      ParamBrowRAngle: -0.65,
+      ParamBrowLForm: -0.5,
+      ParamBrowRForm: -0.5,
+      ParamEyeLForm: 0.0,
+      ParamEyeRForm: 0.0,
+      ParamEyeLSquint: 0.0,
+      ParamEyeRSquint: 0.0,
+    }},
+    sleepy: {{
+      ParamEyeLOpen: 0.0,
+      ParamEyeROpen: 0.0,
+      ParamEyeLSmile: 0.0,
+      ParamEyeRSmile: 0.0,
+      ParamEyeLSquint: 0.0,
+      ParamEyeRSquint: 0.0,
+      ParamEyeLForm: -0.35,
+      ParamEyeRForm: -0.35,
+      ParamEyeBallY: -0.50,
+      ParamBrowLY: -0.22,
+      ParamBrowRY: -0.22,
+      ParamBrowLAngle: 0.20,
+      ParamBrowRAngle: 0.20,
+      ParamMouthForm: -0.10,
+    }},
+    sad: {{
+      ParamMouthForm: -0.65,
+      ParamBrowLY: -0.35,
+      ParamBrowRY: -0.35,
+      ParamEyeLForm: -0.20,
+      ParamEyeRForm: -0.20,
+      ParamEyeLSquint: 0.0,
+      ParamEyeRSquint: 0.0,
+      ParamBrowLAngle: 0.75,
+      ParamBrowRAngle: 0.75,
+      ParamBrowLForm: 0.35,
+      ParamBrowRForm: 0.35,
+    }},
   }};
   const DEFAULT_PARAMS = {{}};
+  const PARAM_INDEX = {{}};
   for (const r of player.parameterRanges()) DEFAULT_PARAMS[r.id] = r.default;
+  player.parameters.forEach((id, idx) => {{ PARAM_INDEX[id] = idx; }});
+  const hasOverrideApi = (
+    player.rt &&
+    typeof player.rt.p2l_set_parameter_override === "function" &&
+    typeof player.rt.p2l_clear_parameter_overrides === "function"
+  );
 
-  let customAngryWeight = 0;
-  let customAngryTarget = 0;
+  let activeSafeExpr = "";
+  const safeWeights = {{ smile: 0, angry: 0, sleepy: 0, sad: 0 }};
+  let hadActiveOverrides = false;
   function applyExpression(val) {{
-    if (val === "angry") {{
+    if (val && SAFE_EXPR_OVERRIDES[val]) {{
       player.expression(null);
-      customAngryTarget = 1;
+      activeSafeExpr = val;
     }} else {{
-      customAngryTarget = 0;
+      activeSafeExpr = "";
       player.expression(val || null);
     }}
   }}
@@ -115,7 +259,10 @@ try {{
 
   if (player.advancedFeatures) {{
     document.getElementById("advanced-label").hidden = false;
-    document.getElementById("advanced").onchange = (e) => player.setAdvanced(e.target.checked ? player.advancedFeatures : 0);
+    const advBox = document.getElementById("advanced");
+    advBox.checked = true;
+    player.setAdvanced(player.advancedFeatures);
+    advBox.onchange = (e) => player.setAdvanced(e.target.checked ? player.advancedFeatures : 0);
   }}
   const mouthInput = document.getElementById("mouth");
   canvas.onpointerdown = (e) => {{ document.getElementById("hit").textContent = player.hitTest(e.clientX, e.clientY) ?? ""; }};
@@ -152,20 +299,53 @@ try {{
     const sway = Math.sin(animTime * 1.45);
     const sway2 = Math.cos(animTime * 0.95);
     const bodyBoost = 1.0 + bodyDemoWeight * 1.4;
-    player.setParameter("ParamBodyAngleX", curX * 7.5 + sway2 * 2.2 * bodyBoost);
-    player.setParameter("ParamBodyAngleY", curY * 4.5 + sway * 1.8 * bodyBoost);
-    player.setParameter("ParamBodyAngleZ", curX * 5.0 + sway * 2.4 * bodyBoost);
-    player.setParameter("ParamBodyLean", curX * 4.0 + sway2 * 1.5 * bodyBoost);
-    player.setParameter("ParamBreath", 0.5 + 0.5 * Math.sin(animTime * 2.1));
-    player.setParameter("ParamArmLSwing", sway * 0.35 * bodyBoost + curX * 0.25);
-    player.setParameter("ParamArmRSwing", -sway * 0.35 * bodyBoost - curX * 0.25);
+    const isIdleLike = (!activeClipLabel || activeClipLabel === "idle" || activeClipLabel === "blink");
+    if (isIdleLike) {{
+      player.setParameter("ParamBodyAngleX", curX * 7.5 + sway2 * 2.2 * bodyBoost);
+      player.setParameter("ParamBodyAngleY", curY * 4.5 + sway * 1.8 * bodyBoost);
+      player.setParameter("ParamBodyAngleZ", curX * 5.0 + sway * 2.4 * bodyBoost);
+      player.setParameter("ParamBodyLean", curX * 4.0 + sway2 * 1.5 * bodyBoost);
+      player.setParameter("ParamBreath", 0.5 + 0.5 * Math.sin(animTime * 2.1));
+      player.setParameter("ParamArmLSwing", sway * 0.35 * bodyBoost + curX * 0.25);
+      player.setParameter("ParamArmRSwing", -sway * 0.35 * bodyBoost - curX * 0.25);
+    }}
 
-    if (Math.abs(customAngryWeight - customAngryTarget) > 0.001 || customAngryWeight > 0.001) {{
-      customAngryWeight += (customAngryTarget - customAngryWeight) * 0.16;
-      if (customAngryWeight < 0.002 && customAngryTarget === 0) customAngryWeight = 0;
-      for (const [id, v] of Object.entries(ANGRY_OVERRIDES)) {{
+    const accumVal = {{}};
+    const accumW = {{}};
+    for (const [ename, overrides] of Object.entries(SAFE_EXPR_OVERRIDES)) {{
+      const targetW = activeSafeExpr === ename ? 1 : 0;
+      if (Math.abs(safeWeights[ename] - targetW) > 0.001 || safeWeights[ename] > 0.001) {{
+        safeWeights[ename] += (targetW - safeWeights[ename]) * 0.18;
+        if (safeWeights[ename] < 0.002 && targetW === 0) safeWeights[ename] = 0;
+        if (safeWeights[ename] > 0.998 && targetW === 1) safeWeights[ename] = 1;
+        const w = safeWeights[ename];
+        if (w > 0.001) {{
+          for (const [id, v] of Object.entries(overrides)) {{
+            accumVal[id] = (accumVal[id] || 0) + v * w;
+            accumW[id] = (accumW[id] || 0) + w;
+          }}
+        }}
+      }}
+    }}
+    const overrideIds = Object.keys(accumW);
+    if (hasOverrideApi) {{
+      if (overrideIds.length > 0 || hadActiveOverrides) {{
+        player.rt.p2l_clear_parameter_overrides(player.rig);
+        for (const id of overrideIds) {{
+          const idx = PARAM_INDEX[id];
+          if (idx >= 0) {{
+            const wSum = accumW[id];
+            player.rt.p2l_set_parameter_override(player.rig, idx, accumVal[id] / wSum, Math.min(1, wSum));
+          }}
+        }}
+        hadActiveOverrides = overrideIds.length > 0;
+      }}
+    }} else {{
+      for (const id of overrideIds) {{
         const def = DEFAULT_PARAMS[id] ?? 0;
-        player.setParameter(id, def + (v - def) * customAngryWeight);
+        const wSum = accumW[id];
+        const targetVal = accumVal[id] / wSum;
+        player.setParameter(id, def + (targetVal - def) * Math.min(1, wSum));
       }}
     }}
   }}
@@ -203,9 +383,15 @@ try {{
     }},
     setClip: (name) => {{
       const resolved = resolveClip(name);
-      select.value = resolved;
-      player.play(resolved || null);
+      playClip(resolved);
     }},
+    setAdvanced: (on) => {{
+      const advBox = document.getElementById("advanced");
+      const val = on ? player.advancedFeatures : 0;
+      if (advBox) advBox.checked = Boolean(val);
+      player.setAdvanced(val);
+    }},
+    getClips: () => player.clips.map((id, i) => ({{ id, name: (player.clipNames && player.clipNames[i]) || id }})),
     setMouth: (level) => {{
       mouthInput.value = String(level);
       applyMouth(level);
@@ -307,9 +493,9 @@ def main():
     p2lrt_name = p2lrt_files[0]
 
     gaze = (
-        {"gaze_x": 0.55, "gaze_y_up": 0.42, "gaze_y_down": 0.50, "max_r": 0.55}
+        {"gaze_x": 0.36, "gaze_y_up": 0.24, "gaze_y_down": 0.34, "max_r": 0.36}
         if args.gaze_mode == "gentle"
-        else {"gaze_x": 0.80, "gaze_y_up": 0.70, "gaze_y_down": 0.75, "max_r": 0.85}
+        else {"gaze_x": 0.72, "gaze_y_up": 0.58, "gaze_y_down": 0.68, "max_r": 0.76}
     )
 
     with open(os.path.join(args.web_dir, "index.html"), "w", encoding="utf-8") as f:
@@ -320,11 +506,19 @@ def main():
         f.write(COMPARE_TEMPLATE.format(title=args.title))
 
     if args.live2d_dir and os.path.isdir(args.live2d_dir):
+        expr_patches = {
+            ".smile.exp3.json": SMILE_EXP3,
+            ".angry.exp3.json": ANGRY_EXP3,
+            ".sleepy.exp3.json": SLEEPY_EXP3,
+            ".sad.exp3.json": SAD_EXP3,
+        }
         for fn in os.listdir(args.live2d_dir):
-            if fn.endswith(".angry.exp3.json"):
-                with open(os.path.join(args.live2d_dir, fn), "w", encoding="utf-8") as f:
-                    json.dump(ANGRY_EXP3, f, indent=4)
-                print(f"Patched angry expression: {os.path.join(args.live2d_dir, fn)}")
+            for suf, payload in expr_patches.items():
+                if fn.endswith(suf):
+                    p = os.path.join(args.live2d_dir, fn)
+                    with open(p, "w", encoding="utf-8") as f:
+                        json.dump(payload, f, indent=4)
+                    print(f"Patched safe expression ({suf}): {p}")
 
     print(f"Patched web preview: {args.web_dir} (model={p2lrt_name}, gaze={args.gaze_mode})")
 

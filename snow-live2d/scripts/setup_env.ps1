@@ -45,6 +45,9 @@ function Get-EnvStatus {
     $hasLayerDiff = Test-Path (Join-Path $hfCache "models--24yearsold--seethroughv0.0.2_layerdiff3d_nf4")
     $hasMarigold = Test-Path (Join-Path $hfCache "models--24yearsold--seethroughv0.0.1_marigold_nf4")
 
+    $vlxDir = if ($env:VLX_DECIDE_DIR) { $env:VLX_DECIDE_DIR } else { "D:\AI\VLX-Decide-1.0-2B" }
+    $hasVlxDecide = (Test-Path (Join-Path $vlxDir ".venv\Scripts\python.exe")) -and (Test-Path (Join-Path $vlxDir "model"))
+
     return [pscustomobject]@{
         RuntimeRoot   = $RuntimeRoot
         HasNvidiaGpu  = $hasGpu
@@ -55,6 +58,8 @@ function Get-EnvStatus {
         Psd2Live      = $hasP2l
         Playwright    = $hasPlaywright
         FFmpeg        = $hasFfmpeg
+        VlxDecide     = $hasVlxDecide
+        VlxDecideDir  = $vlxDir
     }
 }
 

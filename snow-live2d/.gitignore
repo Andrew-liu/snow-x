@@ -1,0 +1,7 @@
+rust/target/
+**/__pycache__/
+*.pyc
+*.psd
+*.mp4
+*.wav
+*.p2lrt

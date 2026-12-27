@@ -1,27 +1,34 @@
 ---
 name: snow-live2d
 description: >-
-  通用单张二次元立绘转可交互 Live2D 模型与按需对比视频工坊 — 适用于任意二次元角色图（男女角色、半身/全身、裤装/复杂裙装、正脸/3/4侧身、翅膀/兽耳/眼镜等）。执行前先只读体检环境并向用户说明各组件用途与征求安装许可；内置通用图像五维诊断与洗图/补边/换底预处理规范、本地 See-through NF4（8GB 消费级显卡峰值仅 ~5.34 GB）拆层、全自适应 PSD 结构纠偏（自动判定远近手臂、自动判断是否拆分前后裙、自动适配任意纯色/透明底并找回丢失头饰）、PSD2Live 自动绑骨与 WebGL 导出、以及五维多角度质检器（含分标签立绘完成度明细表、缺失热图、全标签拼接总览与动态 4 宫格实拍）。模型交付后主动咨询用户是否需要录制 1080p MP4 对比视频。触发词包括：snow-live2d、把立绘做成Live2D、单图生成Live2D、给AI助理捏V皮、自动拆图绑骨、See-through、PSD2Live、生成Live2D对比视频。不用于 3D VRM 建模、真人照片换脸或纯视频抽帧动画。
+  通用单张二次元立绘转可交互 Live2D 模型与暗黑工作室全流程展示片工坊（v2.0 Rust 原生核心版） — 适用于任意二次元角色图（男女角色、裸臂长裙/水手服长袖、半身/全身、3/4侧身、翅膀/头饰等）。执行前先只读体检环境并征求安装许可；内置通用图像五维诊断与洗图规范、See-through NF4 粗分 + 10×+ 提速的 Rust 原生精拆引擎（单连通域去点点、21 档裸肤圆柱 2D 渐变场净肤、自动采样 ~1.6px 二次元描边、眼眶/嘴角净肤防紫弧与双嘴，200+ 全层 99.5%+ 还原）、PSD2Live 4.1.1 全能力绑骨（18 枢轴中轴居中、0.80×W DQS 防断臂蒙皮、人体生物力学 Contrapposto/Wave/Cheer/Crouch、11 项闭眼封口、Adv=4 LiveSim）、6 闸门自动化+VLX-Decide 质检闭环，以及按需生成的 @bitt1050228 风格暗黑工作室交互展台与 1080p MP4 全流程展示片。触发词包括：snow-live2d、把立绘做成Live2D、单图生成Live2D、给AI助理捏V皮、自动拆图绑骨、See-through、PSD2Live、生成Live2D对比视频、生成技能流程展示视频。不用于 3D VRM 建模、真人照片换脸或纯视频抽帧动画。
 ---
 
 # Snow Live2D
 
 将**任意单张二次元角色图**在本地消费级 N 卡（最低 **8GB 显存**）上编译成**可直接驱动的 Live2D 模型包（`.moc3` / `.cmo3` / VTube Studio / WebGL 实时交互页）**，并通过五维质量审计确保每个语义标签尽量达到立绘级标准；完成后再按用户意愿决定是否录制 1080p MP4 对比视频。
 
-核心通用管线：
-`环境体检与授权安装 → 通用图像五维诊断与洗图优化 → See-through NF4 拆层 → 全自适应 PSD 纠偏 → PSD2Live 自动绑骨与 WebGL 导出 → 五维质量审计与返修闭环 → 交付模型（并咨询是否录制 MP4 对比视频）`
+核心通用管线（v2.0 Rust 主引擎）：
+`环境体检与授权安装 → 通用图像五维诊断与洗图优化 → See-through NF4 语义粗分 → Rust 原生引擎（neon-layercraft-rs，7–8s 精拆 200+ 层 · 99.5%+ 还原 · 圆柱净肤去点点） → PSD2Live 4.1.1 全能力绑骨（18 枢轴中轴居中 · 0.80×W DQS · 人体生物力学联动 · 闭眼零漏光） → 6 闸门闭环质检 → 交付模型（按需生成暗黑工作室 1080p 流程展示片 / 对比视频）`
 
 ---
 
 ## 资源导航
+
+- [rust/](rust/Cargo.toml)：**Neon-LayerCraft Rust 原生多线程精拆引擎**（`cargo build --release`，较 Python 提速 `10×–11.8×`，7–8 秒生成 `*_full.psd` 200+ 层与 `*_live2d_ready.psd` 连续不断裂肢体/后发网格，内置单连通域清洗、21 档裸肤圆柱 2D 渐变场、自动采样 ~1.6px 线稿、眼眶/嘴角净肤修复）。
+- [scripts/run_p2l_max.py](scripts/run_p2l_max.py)（配合 `scripts/engine/p2l_max_rigger.py` 与 `scripts/engine/biomechanics.py`）：**PSD2Live 4.1.1 全能力自动绑骨与人体生物力学引擎**（4 步零损耗 MCP 导入、`skeleton_patch` 18 枢轴肩部中轴居中、`0.80×W` DQS 甜点、11 项眼/嘴闭眼封口、紧身胸衣封缝、Contrapposto/Wave/Cheer/Crouch 协调动作与 `Adv=4 LiveSim`）。
+- [scripts/verify_final_closed_loop.py](scripts/verify_final_closed_loop.py)：**6 闸门闭环自动化 QA 套件**（磁盘 PSD 还原度、3× 面部 + VLX-Decide、72 帧生物力学时序、Rust 性能与一致性、2.5× 肢体接缝、4× 皮肤/零点点平滑度核验）。
+- [references/biomech_refactor_spec.md](references/biomech_refactor_spec.md) / [references/p2l_411_capabilities.md](references/p2l_411_capabilities.md) / [references/rust_benchmark.md](references/rust_benchmark.md)：人体生物力学规范、PSD2Live 4.1.1 390 工具能力矩阵与 Rust 引擎实测基准。
 
 - [scripts/setup_env.ps1](scripts/setup_env.ps1)：支持 `-CheckOnly` 只读环境体检（输出 JSON）与授权后一键安装。
 - [references/image-prep-playbook.md](references/image-prep-playbook.md)：**通用二次元图像分析与洗图优化手册**（五维诊断表 + 4 套去 UI/补边/防溶边换底/半身重构 Prompt 模板 + 洗图验收闸门）。
 - [scripts/run_live2d.ps1](scripts/run_live2d.ps1)：通用主控脚本（默认全 `auto` 自适应模式），串联拆层、精确选彩色 PSD、自适应层序纠偏、自动绑骨、WebGL 补丁与自动五维质检。
 - [scripts/fix_psd_layers.py](scripts/fix_psd_layers.py)：全自适应 PSD 后处理引擎（任意纯色/透明底前景估计、`--near-arm auto`、`--split-skirt auto`、`--recover-headwear auto`、解剖学五官层序锁定）。
 - [scripts/patch_web_preview.py](scripts/patch_web_preview.py)：注入防眼部塌陷 `angry` 预设（同步 `.exp3.json` 与 WebGL）、圆形视线限幅、全身呼吸/身体/手臂联动与 `compare.html` 强对比交互页。
-- [scripts/qa_audit.py](scripts/qa_audit.py)：**五维质量审计器**，输出 `qa_report.md`、`qa_report.json`、`qa_missing_diff.png`（缺失与色差热图）、`qa_parts_contact_sheet.png`（全标签立绘质量拼接总览）与 `qa_dynamic_grid.png`（WebGL 动态 4 宫格实拍）。
+- [scripts/qa_audit.py](scripts/qa_audit.py)：**五维质量审计器 + 9 部位 300% 细节切片器**，输出 `qa_report.md`、`qa_report.json`、`qa_missing_diff.png`、`qa_parts_contact_sheet.png`、`qa_dynamic_grid.png` 与 `qa_zoom_compare.png`（左右 1:1 对齐的 8 部位 300% 放大细节对照图）。
+- [scripts/qa_decide.py](scripts/qa_decide.py)：**`VLX-Decide-1.0-2B` 本地多模态决策质检与自动返修大脑**（零常驻显存单次批量推理，兼容 HTTP 服务与本地 `.venv` 离线回退），支持 `gate-wash`（拆层前对比原图与洗图）与 `gate-live2d`（9 部位 300% 细节比对 + 结构化缺陷码自动驱动 `run_live2d.ps1` 15 秒返修闭环）。
 - [scripts/record_comparison.py](scripts/record_comparison.py)：按需运行的 Playwright + FFmpeg 1080p 30fps 左右对比 MP4 录制脚本。
+- [scripts/skill_showcase.py](scripts/skill_showcase.py)（配合 `scripts/showcase/`）：**暗黑工作室全流程展示片与本地交互展台生成器**（复刻 `@bitt1050228` 视觉语言：232 全图层全景爆炸矩阵 → 三栏飞出解剖台与 RGB/蒙版双联卡片 → Rust 圆柱净肤与 99.5%+ 激光还原校验 → 18 枢轴 0.80×W DQS 骨架 → 真实 WebGL 表情与全身生物力学实拍 → 双角色同屏收官），一键输出可交互 `index.html` 与带合成电子配乐的 1080p 30fps MP4。
 - [references/troubleshooting-and-tuning.md](references/troubleshooting-and-tuning.md)：8GB 显存、镜像分流与所有层序/表情/形变实战坑位手册。
 - [references/workflow-params.md](references/workflow-params.md)：参数速查、VTube Studio 导出、WebGL 接口与对比视频编排说明。
 
@@ -44,6 +51,7 @@ description: >-
    | **NF4 模型权重缓存**（约 5.3 GB） | 必选 | `LayerDiff3D`（拆层）与 `Marigold`（层序深度）模型权重，首次运行自动通过国内镜像 `hf-mirror.com` 下载缓存，后续离线复用。 |
    | **PSD2Live 便携版** (`p2l.exe`) | 必选 | 自动绑骨与导出引擎：为拆分后的 PSD 自动铺网格、绑定头部/身体变形器、生成物理摆动、5 套动作、7 套表情，并导出 `.moc3` / `.cmo3` / WebGL / VTube Studio 模型包。 |
    | **Playwright + FFmpeg** | 可选 | 仅用于自动化动态 4 宫格质检截图与按需录制 1080p 30fps MP4 对比视频；未安装时仍可正常生成完整 Live2D 模型与网页预览。 |
+   | **VLX-Decide-1.0-2B** (`D:\AI\VLX-Decide-1.0-2B`) | 可选 | 本地多模态决策质检模型（单次加载、用完即释放显存，不与拆层抢 8GB 显存）：用于 Gate 1 洗图把关与 Gate 2+3 的 9 部位 300% 细节对比裁决，命中缺陷后自动驱动 15 秒返修闭环。 |
 
 3. 获得用户确认后，再执行安装：
    ```powershell
@@ -66,7 +74,7 @@ description: >-
 - 若原图已干净完整且背景对比清晰 → 直接进入第 3 步；
 - 若存在 UI/杂乱背景/边缘裁断/白底白饰易溶边 → 按 [references/image-prep-playbook.md](references/image-prep-playbook.md) 的对应模板调用 `image-generator` 清洗/外绘/换**中性浅灰底 `#D8DCE2`**；
 - 若原图是极远景全身图、脸部像素严重偏小 → 向用户说明“保留全身 vs 裁切/重绘为高精半身”的精度权衡，由用户决定构图后再推进；
-- **洗图验收闸门**：洗图产出后必须再次用 `read_file` 肉眼复核（无裁断、无换脸、无多余鬼影、背景纯净），确认达标（必要时发给用户确认）再启动第 3 步。
+- **洗图验收闸门（Gate 1）**：洗图产出后必须再次用 `read_file` 肉眼复核（无裁断、无换脸、无多余鬼影、背景纯净）；若本机已装 `VLX-Decide-1.0-2B`，自动执行 `qa_decide.py gate-wash --raw <原图> --washed <洗图>` 做客观量化把关，通过（`PASS`）后再启动耗时拆层。
 
 ---
 
@@ -96,8 +104,8 @@ powershell -ExecutionPolicy Bypass -File "<skill目录>\scripts\run_live2d.ps1" 
 
 ---
 
-### 第 4 步：五维质量审计与针对性返修（Mandatory Multi-Dimensional QA Gate）
-`run_live2d.ps1` 会自动调用 `scripts/qa_audit.py --dynamic` 在 `<OutDir>\qa\` 生成完整质检资产。**交付前必须同时阅读报告并肉眼复核 3 张质检图件**，不得只看退出码放行：
+### 第 4 步：五维质量审计 + `VLX-Decide-1.0-2B` 9 部位细比自修闭环（Mandatory QA Gate）
+`run_live2d.ps1` 会自动调用 `scripts/qa_audit.py --dynamic` 生成 5 维报告与 **9 部位 300% 对齐切片（`qa_zoom_compare.png`）**；若本机已安装 `VLX-Decide-1.0-2B`（未加 `-SkipDecide`），会自动追加执行 **`[6/6] qa_decide.py gate-live2d`** 对头顶发饰、正面五官、生气特写、极限转头、颈部领口、胸肩手臂、裙摆双腿、脚部鞋履、全身整体逐一打分，一旦命中缺陷码即自动覆写对应参数并重跑 `-SkipDecomposition`（最多 `-MaxAutoFixRounds 2` 轮，约 15–20 秒/轮）直到输出 `SHIP`。**交付前仍必须阅读 `qa_report.md`、`qa_decide_report.md` 并肉眼复核 `qa_zoom_compare.png` / `qa_parts_contact_sheet.png` / `qa_dynamic_grid.png`**，不得只看退出码放行：
 
 1. **阅读 `<OutDir>\qa\qa_report.md`**：逐项核查 5 大维度评级（`PASS` / `WARN` / `FAIL`）：
    - **维度 1 · 整体立绘还原度 & 色彩**：前景覆盖率（目标 ≥ 97%）、RGB 色差 MAE（目标 ≤ 16）、色彩饱和度（自动拦截误选灰度 `_depth.psd`）。
@@ -130,14 +138,26 @@ python -m http.server 8766 --bind 127.0.0.1 --directory "<OutDir>\web_preview"
 
 ---
 
-### 第 6 步：按需录制 1080p 对比视频（仅在用户确认后执行）
+### 第 6 步：按需录制 1080p 对比视频或暗黑工作室全流程展示片（仅在用户确认后执行）
 仅当用户明确同意或主动要求视频时运行：
-```powershell
-python "<skill目录>\scripts\record_comparison.py" `
-  --url "http://127.0.0.1:8766/compare.html" `
-  --out "<OutDir>\comparison.mp4" `
-  --fps 30 --duration 14 --mouth 1.0
-```
+1. **标准左右对比视频（14 秒短片）**：
+   ```powershell
+   python "<skill目录>\scripts\record_comparison.py" `
+     --url "http://127.0.0.1:8766/compare.html" `
+     --out "<OutDir>\comparison.mp4" `
+     --fps 30 --duration 14 --mouth 1.0
+   ```
+2. **暗黑工作室全流程展示片 + 交互式网页展台（约 77 秒，含全图层全景、三栏图层飞出解剖、圆柱净肤/骨架演示、真实 WebGL 实拍与合成电子配乐）**：
+   ```powershell
+   python "<skill目录>\scripts\skill_showcase.py" `
+     --psd "<Rust全层PSD>_full.psd" `
+     --live2d-psd "<Rust就绪PSD>_live2d_ready.psd" `
+     --manifest "<Rust清单>manifest.json" `
+     --p2l-report "<绑骨报告>p2l_max_report.json" `
+     --webgl-url "http://127.0.0.1:8771/index.html" `
+     --out-dir "<OutDir>\showcase"
+   ```
+   （可选追加 `--companion-webgl-url` 与 `--companion-manifest` 在片尾加入第二角色同屏通用性实测。）
 - **展示文案规范**：视频悬浮标签只展示干净的状态/动作名（如 `待机呼吸 · Idle`、`视线跟随 · Gaze Tracking`、`生气表情 · Angry`、`微笑点头 · Smile & Nod`），**不出现“已修复 XXX”等调试文案，也不在对比视频里暴露不需要的底层工具名**。
 - **成品抽帧核验**：录制完成后用 `read_file` 抽帧检查 MP4，确认画面清晰、左右对比明确、无黑屏或错位后再交付。
 

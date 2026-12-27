@@ -36,6 +36,9 @@
 | `-SkipRigging` | 关 | 仅输出精修 PSD 与静态 PSD 质检报告，供 Photopea/Krita 手修后再绑骨 |
 | `-SkipQa` | 关 | 跳过全部 QA 审计（默认开启，不建议跳过） |
 | `-SkipDynamicQa` | 关 | 仅运行静态 4 维 QA，跳过 Playwright 动态 4 宫格抓拍 |
+| `-SkipDecide` | 关 | 跳过 `VLX-Decide-1.0-2B` 9 部位细节决策裁决与自动返修循环（本机已安装时默认自动开启） |
+| `-MaxAutoFixRounds` | `2` | `VLX-Decide` 检出可修缺陷后自动执行 `-SkipDecomposition` 返修的最大轮数 |
+| `-VlxDecideDir` | `$env:VLX_DECIDE_DIR` 或 `D:\AI\VLX-Decide-1.0-2B` | 本地 `VLX-Decide-1.0-2B` 安装目录 |
 | `-ExportVTubeStudio` | 关 | 同步导出 `vtube_studio/` 面捕模型包 |
 | `-OpenGui` | 关 | 完成后自动启动 `PSD2Live.exe` 打开精修 PSD |
 
@@ -58,7 +61,20 @@
 - `qa_report.md` / `qa_report.json`：五维总评 + 分标签立绘完成度明细表 + 问题与修复建议
 - `qa_missing_diff.png`：原图 vs 精修合成 vs 缺失/色差/溢边三联热图
 - `qa_parts_contact_sheet.png`：全图层带评级标头与棋盘格底的立绘质量总览表
+- `qa_zoom_compare.png` + `crops/manifest.json`：左右 1:1 像素对齐的 8 部位 300% 放大细节对照图（供 `VLX-Decide` 与肉眼精查）
 - `qa_dynamic_grid.png`：待机 / 右上视线极限 / 生气特写 / 微笑张嘴身体摆动 4 宫格实拍
+
+### `qa_decide.py` 独立调用（`VLX-Decide-1.0-2B` 双闸门）
+
+```powershell
+# Gate 1（拆层前）：校验洗图是否保身份、无杂物、无裁断
+& "<RuntimeRoot>\see-through\.venv\Scripts\python.exe" "<skill目录>\scripts\qa_decide.py" `
+  gate-wash --raw "<用户原始上传图>" --washed "<洗净补全身图>" --out "<OutDir>\qa\gate_wash.json"
+
+# Gate 2+3（绑骨后）：9 部位 300% 放大细节裁决 + 自动返修参数推荐
+& "<RuntimeRoot>\see-through\.venv\Scripts\python.exe" "<skill目录>\scripts\qa_decide.py" `
+  gate-live2d --qa-dir "<OutDir>\qa" --out "<OutDir>\qa\qa_decide_report.json"
+```
 
 ---
 
